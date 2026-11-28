@@ -47,6 +47,9 @@ import org.openlife.vault.facts.FactOrigin
 import org.openlife.vault.facts.FactStatus
 import org.openlife.vault.facts.FactValue
 import org.openlife.vault.facts.ReviewDecision
+import org.openlife.vault.facts.extract.ExtractedKind
+import org.openlife.vault.facts.extract.ExtractionSpan
+import org.openlife.vault.facts.extract.FactExtractor
 import org.openlife.vault.model.ImageFormat
 import org.openlife.vault.model.IntakeKind
 import org.openlife.vault.model.Orientation
@@ -337,6 +340,80 @@ class FactsFlowTest {
 
         composeRule.waitUntil(WAIT_MS) { facts.findAgainSources.isNotEmpty() }
         assertEquals(listOf(source.id), facts.findAgainSources)
+    }
+
+    /**
+     * P3-05 acceptance: the user confirms the date on a synthetic appointment and sees its evidence in two taps. The
+     * text is synthetic and the date is found by the real [FactExtractor]. The row's status and its persistence are
+     * held by [FakeFactsGateway] (persistReviews), so this test proves the panel, the confirm and the evidence
+     * navigation; the vault write itself is proven by the vault tests.
+     */
+    @Test
+    fun confirmingAnExtractedDateThenShowingItsEvidenceTakesTwoTaps() {
+        val source = source(UUID(0L, 48L))
+        val appointment = "Synthetic appointment letter. Your visit is on 16 September 2026."
+        val found = FactExtractor.extract(listOf(ExtractionSpan(SPAN.toString(), null, 0, appointment)))
+        val candidate = found.candidates.single()
+        assertEquals("the synthetic appointment must yield exactly one DATE", ExtractedKind.DATE, candidate.kind)
+        val row = FakeFactsGateway.row(
+            source.id,
+            FactKind.DATE,
+            FactOrigin.EXTRACTED,
+            FactStatus.UNREVIEWED,
+            FactValue(candidate.valueJson, candidate.canonicalText),
+        )
+        val evidence = FactEvidence(
+            EvidenceRole.VALUE,
+            READING.toString(),
+            SPAN.toString(),
+            candidate.startOffset,
+            candidate.endOffset,
+        )
+        val facts = FakeFactsGateway(
+            rows = listOf(row),
+            evidence = listOf(evidence),
+            readingId = READING,
+            persistReviews = true,
+        )
+        openFacts(source, facts)
+
+        val shown = FactDisplay.value(FactKind.DATE, candidate.canonicalText, Locale.getDefault())
+        awaitText(shown)
+        composeRule.onNodeWithText(shown).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.facts_origin_extracted)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.facts_status_unreviewed)).assertIsDisplayed()
+
+        // Every tap from the facts panel is counted; the acceptance is two of them (confirm, then show evidence).
+        var taps = 0
+        fun tap(text: String) {
+            composeRule.onAllNodesWithText(text).onFirst().performClick()
+            taps++
+        }
+
+        tap(context.getString(R.string.facts_confirm))
+        composeRule.waitUntil(WAIT_MS) { facts.reviews.isNotEmpty() }
+        assertEquals(listOf(row.revision.id to ReviewDecision.CONFIRM), facts.reviews)
+        awaitText(context.getString(R.string.facts_status_confirmed))
+        composeRule.onNodeWithText(context.getString(R.string.facts_status_confirmed)).assertIsDisplayed()
+
+        tap(context.getString(R.string.facts_show_evidence))
+        composeRule.waitUntil(WAIT_MS) { topRouteIsViewer() }
+        val top = composeRule.runOnIdle { navController.currentBackStackEntry?.toRoute<Routes.ListDetail>() }
+        assertEquals("the viewer must open on the evidence span", SPAN.toString(), top?.spanId)
+        assertEquals("the viewer must open on the fact's source", source.id.toString(), top?.sourceId)
+        assertEquals("confirm and show evidence are the only taps from the panel", 2, taps)
+
+        // Persisted: leave the viewer and the panel, open the panel again, and the confirmed status is still there.
+        composeRule.runOnIdle {
+            navController.popBackStack()
+            navController.popBackStack()
+            navController.navigate(Routes.Facts(source.id.toString()))
+        }
+        awaitText(context.getString(R.string.facts_status_confirmed))
+        val stored = facts.current.single().revision
+        assertEquals(FactStatus.CONFIRMED, stored.status)
+        assertEquals("confirming keeps the extracted origin", FactOrigin.EXTRACTED, stored.origin)
+        assertEquals("confirming keeps the extracted value", candidate.canonicalText, stored.value.canonicalText)
     }
 
     private fun openFacts(source: Source, facts: FakeFactsGateway) {

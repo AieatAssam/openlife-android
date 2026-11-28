@@ -95,6 +95,25 @@ class AppLockStateTest {
         assertEquals("a picker left open for a minute is a background period", LockStatus.LOCKED, state.status.value)
     }
 
+    /**
+     * P1-19 2a: the platform order on a picker return is foreground first, then the result callback. A trip longer than
+     * max(timeout, 60 s) must lock on return even when endExternalActivity runs after the return, not only when it is
+     * never called.
+     */
+    @Test
+    fun aTripLongerThanGraceLocksOnReturnWhenTheResultArrivesAfterTheReturn() {
+        state.start(AppLockPolicy(enabled = true, timeoutSeconds = 0))
+        state.onUnlocked()
+
+        state.beginExternalActivity()
+        state.onBackground()
+        now += AppLockState.EXTERNAL_GRACE_MILLIS + 1
+        state.onForeground()
+        state.endExternalActivity()
+
+        assertEquals("a trip past the grace locks even with a late result", LockStatus.LOCKED, state.status.value)
+    }
+
     @Test
     fun externalTripUsesTheLongerOfTimeoutAndGrace() {
         state.start(AppLockPolicy(enabled = true, timeoutSeconds = 300))

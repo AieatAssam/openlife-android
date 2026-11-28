@@ -9,6 +9,9 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.ByteArrayOutputStream
@@ -24,6 +27,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openlife.app.R
+import org.openlife.app.navigation.OpenLifeNavHost
+import org.openlife.app.navigation.Routes
+import org.openlife.app.test.FakeAppContainer
 import org.openlife.app.test.StrictModeRule
 import org.openlife.app.ui.theme.OpenLifeTheme
 import org.openlife.vault.model.ImageFormat
@@ -31,6 +37,7 @@ import org.openlife.vault.model.IntakeKind
 import org.openlife.vault.model.Orientation
 import org.openlife.vault.model.Source
 import org.openlife.vault.model.SourceState
+import org.openlife.vault.model.UserContentKind
 import org.openlife.vault.ocr.OcrCoordinateSystem
 import org.openlife.vault.ocr.OcrEvidenceRegion
 import org.openlife.vault.ocr.OcrFailureReason
@@ -161,6 +168,77 @@ class EarlierReadingViewerTest {
         )
     }
 
+    /**
+     * P3-05 review U-03 (C2-R39), the read-only guard at the ViewModel: every write the earlier-reading viewer is asked
+     * for (OCR run, cancel, correct, review, reject and undo, and the content kind) leaves the container's stores
+     * untouched. The positive control below proves the same calls do reach the stores for a current reading.
+     */
+    @Test
+    fun anEarlierReadingViewModelWritesNothingToTheStores() {
+        val source = source()
+        val container = FakeAppContainer(listOf(source))
+        hostNavigation(container)
+        composeRule.runOnIdle {
+            navController.navigate(Routes.ListDetail(source.id.toString(), SPAN_ID.toString(), EARLIER_ID.toString()))
+        }
+        composeRule.waitUntil(WAIT_MS) { viewerIsOnTop() }
+        val viewer = composeRule.runOnIdle { viewerModel(container) }
+
+        composeRule.runOnIdle {
+            viewer.extractText()
+            viewer.cancelOcr()
+            viewer.correct(REVISION_ID, SPAN_ID, "Changed text")
+            viewer.review(REVISION_ID, OcrReviewState.ACCEPTED)
+            viewer.rejectSpan(SPAN_ID)
+            viewer.undoRejectSpan(SPAN_ID)
+            viewer.setUserContentKind(UserContentKind.COMMUNICATION)
+        }
+        composeRule.waitForIdle()
+        assertEquals(
+            "an earlier reading must not write to any store",
+            emptyList<String>(),
+            container.recordedWrites.toList(),
+        )
+    }
+
+    /** Positive control for [anEarlierReadingViewModelWritesNothingToTheStores]: a current reading does reach the stores. */
+    @Test
+    fun aCurrentReadingViewModelReachesTheStores() {
+        val source = source()
+        val container = FakeAppContainer(listOf(source))
+        hostNavigation(container)
+        composeRule.runOnIdle {
+            navController.navigate(Routes.ListDetail(source.id.toString(), SPAN_ID.toString()))
+        }
+        composeRule.waitUntil(WAIT_MS) { viewerIsOnTop() }
+        val viewer = composeRule.runOnIdle { viewerModel(container) }
+
+        composeRule.runOnIdle {
+            viewer.review(REVISION_ID, OcrReviewState.ACCEPTED)
+            viewer.setUserContentKind(UserContentKind.COMMUNICATION)
+        }
+        composeRule.waitUntil(WAIT_MS) { container.recordedWrites.size == 2 }
+        assertEquals(listOf("review", "setUserContentKind"), container.recordedWrites.toList())
+    }
+
+    private lateinit var navController: NavHostController
+
+    private fun hostNavigation(container: FakeAppContainer) {
+        composeRule.setContent {
+            navController = rememberNavController()
+            OpenLifeTheme { OpenLifeNavHost(container, navController) }
+        }
+    }
+
+    private fun viewerIsOnTop(): Boolean =
+        navController.currentBackStackEntry?.destination?.route?.contains("ListDetail") == true
+
+    /** The ViewModel the viewer's own entry holds: the same store and factory the screen uses, so no copy is made. */
+    private fun viewerModel(container: FakeAppContainer): ViewerViewModel {
+        val entry = checkNotNull(navController.currentBackStackEntry)
+        return ViewModelProvider(entry, ViewerViewModel.factory(container))[ViewerViewModel::class.java]
+    }
+
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun source() = Source(
@@ -216,6 +294,10 @@ class EarlierReadingViewerTest {
     }
 
     private companion object {
+        const val WAIT_MS = 10_000L
+        val SPAN_ID: UUID = UUID(0L, 62L)
+        val REVISION_ID: UUID = UUID(0L, 63L)
+        val EARLIER_ID: UUID = UUID(0L, 90L)
         const val OTHER_TEXT = "Other source appointment 3 May"
         val MUTATING_TEXTS = listOf(
             "Extract text on this device",

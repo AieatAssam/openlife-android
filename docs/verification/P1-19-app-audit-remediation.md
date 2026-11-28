@@ -310,3 +310,18 @@ from Q-02 stands.
 | none | `connectedDebugAndroidTest` (any module) | **Not run**: no device, by owner instruction. |
 | review round | Gradle (any task) | **Not run** locally (coordinator instruction: the host carries one build). Hosted CI verifies after push. |
 | second review round | Gradle (any task) | **Not run** locally (same instruction). Hosted CI verifies after push. |
+
+## Review gaps 2026-11-28: lock on a late picker result (2a) and golden specificity (2b)
+
+**2a. Trip longer than max(timeout, 60 s) locks on return.** The platform order on a picker return is foreground first, then the result callback (`endExternalActivity`). The existing JVM tests do not cover that order: `externalTripLongerThanGraceLocksOnReturn` never calls `endExternalActivity`. The implementation already held the behaviour, so no production change was needed.
+- New test: `AppLockStateTest.aTripLongerThanGraceLocksOnReturnWhenTheResultArrivesAfterTheReturn` (trip of 60 s + 1 ms, timeout 0, `endExternalActivity` after the return; expects LOCKED).
+- Mutation: `AppLockState.lockIfAwayTooLong` allowance `maxOf(timeoutMillis, EXTERNAL_GRACE_MILLIS)` replaced by `Long.MAX_VALUE`. The new test FAILED at `AppLockStateTest.kt:114`, together with `externalTripUsesTheLongerOfTimeoutAndGrace` and `externalTripLongerThanGraceLocksOnReturn`. Reverted with `git checkout`.
+- Unmutated: `AppLockStateTest` 12/12 pass (JVM, `:app:testDebugUnitTest`). No device run was needed for 2a.
+- Commit `3b87919`.
+
+**2b. Report only: `BrandScreenshotInstrumentedTest.deleteDialogMatchesGolden` (no goldens regenerated).**
+- Specificity: the golden directory is keyed by `api<SDK>-<PRODUCT>-<densityDpi>dpi`. Committed profiles are `api29-sdk_gphone_x86_64-160dpi`, `api36-sdk_gphone64_x86_64-420dpi` and `api36-sdk_slim_x86_64-160dpi`. The tablet's profile would be `api26-AGS2-W09-320dpi` (density 320 per `wm density`), which has no goldens.
+- No `delete-dialog-light.png` or `delete-dialog-dark.png` is committed under any profile. On every profile, including the tablet, the test is skipped by `assumeTrue`, not passed. This matches the brief's "a profile without them is reported as skipped, never passed".
+- Diff metric: pixel-exact dimensions are required. A pixel counts as different when the largest per-channel difference (R, G, B or alpha) exceeds 3. The test fails when more than 0.5% of pixels differ. It is not a perceptual metric.
+- Capture device: the record does not name a device for the existing goldens. The profile names show that they come from emulator images (`sdk_gphone`, `sdk_slim`), which is consistent with the owner's statement that CI is the reference for goldens. The golden generation script is `scripts/ci/generate-goldens.sh`.
+- Open item: the delete-dialog goldens must be generated on CI (API 29 and API 36 legs) before this test can prove anything. Until then it is a gap.

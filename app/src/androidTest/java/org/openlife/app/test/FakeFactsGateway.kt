@@ -1,7 +1,7 @@
 package org.openlife.app.test
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.openlife.app.ui.facts.FactsGateway
 import org.openlife.vault.facts.ExtractionCheck
 import org.openlife.vault.facts.Fact
@@ -25,6 +25,12 @@ class FakeFactsGateway(
     private val evidence: List<FactEvidence> = emptyList(),
     private val readingId: UUID? = null,
     private val candidates: Map<UUID, FactValue> = emptyMap(),
+    /**
+     * When true, a CONFIRM review stores the new status in this fake's rows and the facts flow emits it, so a test
+     * can check the status the panel shows after a confirm and after re-opening it. The repository's own persistence
+     * is proven by the vault tests, not here.
+     */
+    private val persistReviews: Boolean = false,
 ) : FactsGateway {
     val reviews = mutableListOf<Pair<UUID, ReviewDecision>>()
     val clarifications = mutableListOf<Pair<UUID, FactValue>>()
@@ -32,7 +38,12 @@ class FakeFactsGateway(
     val corrections = mutableListOf<Pair<UUID, FactValue>>()
     val findAgainSources = mutableListOf<UUID>()
 
-    override fun facts(sourceId: UUID): Flow<List<FactWithLatestRevision>> = flowOf(rows)
+    private val stored = MutableStateFlow(rows)
+
+    /** The rows this fake holds now, after any stored review. */
+    val current: List<FactWithLatestRevision> get() = stored.value
+
+    override fun facts(sourceId: UUID): Flow<List<FactWithLatestRevision>> = stored
 
     override suspend fun extractionCheck(sourceId: UUID): ExtractionCheck = ExtractionCheck.Completed
 
@@ -44,7 +55,16 @@ class FakeFactsGateway(
 
     override suspend fun review(revisionId: UUID, decision: ReviewDecision): FactWriteResult {
         reviews += revisionId to decision
-        return FactWriteResult.Failed
+        val target = stored.value.firstOrNull { it.revision.id == revisionId }
+        if (!persistReviews || decision != ReviewDecision.CONFIRM || target == null) return FactWriteResult.Failed
+        stored.value = stored.value.map { row ->
+            if (row.revision.id != revisionId) {
+                row
+            } else {
+                row.copy(revision = row.revision.copy(status = FactStatus.CONFIRMED))
+            }
+        }
+        return FactWriteResult.Written(target.fact.id, revisionId)
     }
 
     override suspend fun clarify(revisionId: UUID, chosen: FactValue): FactWriteResult {
