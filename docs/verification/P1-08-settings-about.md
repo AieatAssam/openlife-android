@@ -245,3 +245,25 @@ Added to the on-device checks:
 - `VaultUnavailableFlowTest`: the typed-word reset and the "finish reset" path
   still complete.
 - TalkBack reads each merged fact as label, then value.
+
+## Review gap closure (2026-11-28)
+
+- Item 3, `DependencyBoundaryTest.licenceReportListsExactlyTheReleaseRuntimeClasspath`:
+  proven by mutation. With the generator tasks excluded (`-x generateLicenseReport
+  -x checkLicense -x writeReleaseRuntimeClasspath`) and the test rerun (`--rerun`),
+  deleting the `sqlcipher-android` row from `docs/generated/THIRD_PARTY_LICENSES.md`
+  made it FAIL: `shipped but not in the licence report: net.zetetic:sqlcipher-android:4...`.
+  The file was restored (`git checkout`), and the row count is back to 1.
+- Caveat 1: a normal build runs `generateLicenseReport` first, which rewrites the
+  committed file, so the test does not see a hand-edited committed file. Committed-file
+  drift is a different check (`BundledDocumentsTest`); that check was not run in this record.
+- Caveat 2: the test declares no input on `docs/generated/THIRD_PARTY_LICENSES.md`, so
+  a changed report alone leaves `testDebugUnitTest` UP-TO-DATE and the test is skipped.
+  Not changed here (build logic); open question for the owner.
+- Allowlist unchanged.
+
+### Gate, 2026-11-28 (review gap closure)
+
+Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
+Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
+`scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.
