@@ -85,3 +85,5 @@ notes: >
   2026-11-28 tablet (API 26) at 6bb8758: FtsAvailabilityTest 2/2 passed; SearchRepositoryTest 9/9 passed; SearchScreenTest 3/3 passed.
 
   2026-11-28 amendment (coordinating session, under the owner's delegation of 2026-11-24): the measurement device is the physical API 26 tablet, because emulators are not used in this project (CLAUDE.md "Device testing"). The acceptance criterion "under 200 ms for 500 spans" now reads "on the physical API 26 tablet" to match.
+
+  2026-11-28 tablet timing (commit abce0d2): SearchTimingTest (opt-in p208Timing) 1/1 passed on the physical API 26 tablet; 500 spans, 20 measured runs: min 47.45 ms, median 67.33 ms, p95 88.27 ms, max 91.17 ms; threshold 200 ms not changed. Details in docs/verification/P2-08-local-search.md (2026-11-28 section). No file-level check exists for "no plaintext outside the database"; the only scan reads through SQLCipher.
