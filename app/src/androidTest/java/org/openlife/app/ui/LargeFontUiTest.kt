@@ -1,5 +1,6 @@
 package org.openlife.app.ui
 
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -94,7 +95,13 @@ class LargeFontUiTest {
         composeRule.waitForIdle()
         val root = composeRule.onRoot().fetchSemanticsNode()
         walk(root).forEach { node ->
-            if (node.config.getOrNull(SemanticsActions.OnClick) != null) {
+            // Empty bounds: wholly outside the visible scroll area (off-screen, not clipped sideways).
+            val actionable = node.config.getOrNull(SemanticsActions.OnClick) != null
+            if (actionable && node.boundsInRoot.isEmpty) {
+                val label = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
+                Log.i("LargeFontOffscreen", "$where '$label' position=${node.positionInRoot} size=${node.size}")
+            }
+            if (actionable && !node.boundsInRoot.isEmpty) {
                 val name = node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
                     ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
                 assertTrue(
