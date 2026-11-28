@@ -74,7 +74,7 @@ requirements:
   - id: P1-18-R17
     text: "V-14 (small cleanup, sequenced after P2-06 merges): MUST delete Vault.SCHEMA_VERSION and the class-file-parsing VaultTest only after replacing them with a test that compares the @Database version with the highest exported schema JSON in vault/schemas and vault/src/androidTest/assets (identical copies). If P2-06 has not merged when this step reaches GREEN, leave V-14 for a follow-up and say so in notes; do not edit code PR #23 depends on."
   - id: P1-18-R18
-    text: "MUST record every finding V-01..V-04, V-06..V-12, V-14, V-16, VS-1 in docs/verification/P1-18-vault-audit-remediation.md with its outcome (fixed / refuted / deferred with reason) and the test that proves it; nothing is marked fixed without a test run."
+    text: "MUST record every finding V-01..V-04, V-06..V-12, V-14, V-16, VS-1 in docs/verification/P1-18-vault-remediation.md with its outcome (fixed / refuted / deferred with reason) and the test that proves it; nothing is marked fixed without a test run."
 
 design_decisions:
   - "Authentication failure is exactly AEADBadTagException (and the envelope's own tag/digest checks); anything else from the Keystore is transient. A false transient costs a retry; a false CORRUPT costs the user's original."
@@ -90,7 +90,7 @@ files_touched:
   - vault/src/test/java/org/openlife/vault/repository/MutationQueueTest.kt
   - vault/src/test/java/org/openlife/vault/storage/{VaultKeyFileTest.kt,EnumDecodingTest.kt}
   - vault/src/androidTest/java/org/openlife/vault/{crypto/KeystoreWrapperTest.kt,storage/VaultBootstrapperTest.kt,storage/OcrDatabaseTest.kt,storage/DatabasePragmaTest.kt,repository/*Test.kt}
-  - docs/verification/P1-18-vault-audit-remediation.md
+  - docs/verification/P1-18-vault-remediation.md
 
 tdd:
   red:
@@ -142,10 +142,10 @@ acceptance_criteria:
   - "A lost database with a surviving key file and artefacts deletes nothing and shows a DATABASE_MISSING explanation."
   - "A slow provider read never blocks viewer reads, deletion, or the foreground cleanup pass; a save that keeps its stage keeps its slot."
   - "Every state transition in SourceDao/OcrDao is compare-and-set; no stored enum value can crash decoding."
-  - "Every finding in scope has a recorded outcome in docs/verification/P1-18-vault-audit-remediation.md backed by a test run; V-16 is decided by observed pragma values."
+  - "Every finding in scope has a recorded outcome in docs/verification/P1-18-vault-remediation.md backed by a test run; V-16 is decided by observed pragma values."
 
 docs_to_update:
-  - docs/verification/P1-18-vault-audit-remediation.md (new)
+  - docs/verification/P1-18-vault-remediation.md (new)
   - docs/verification/C0.md (C0-09, C0-11, C0-12 rows)
   - docs/capabilities/C0.md (C0-R12 skip semantics, C0-R16 slot, DATABASE_MISSING under C0-R36/ADR-0005)
   - docs/decisions/0005-vault-reset.md (addendum - DATABASE_MISSING, torn key file)

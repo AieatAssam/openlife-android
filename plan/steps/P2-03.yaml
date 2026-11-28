@@ -92,3 +92,5 @@ rollback: "Unregister the engine; asset removed."
 
 notes: >
   2026-11-28 tablet (API 26) at 6bb8758: TessdataInstallerTest 2/2 passed; TesseractOcrEngineTest 4/4 passed.
+
+  Review sweep 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): done. ADR-0003 accepted; Tesseract is selected (SELECTED_OCR_ENGINE, OpenLifeApp.kt line 307); ML Kit is registered but not selected (line 326). Step-file status field left unchanged, as for other done steps; plan.yaml is authoritative.

@@ -175,3 +175,5 @@ notes: >
     instrumented test and record it.
 
   2026-11-28 tablet (API 26) at 6bb8758: DeletionRepositoryTest 11/11 passed; FactDatabaseSqlCipherTest 1/1 passed; FactRepositoryTest 2/2 passed; OcrDatabaseTest 9/9 passed.
+
+  Review sweep 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): status stays review. Gap: C2-R52 (UI never touches DAOs and writes only through repositories) has no boundary test, so it is not enforced. The dated mapping, the sub-rules not matched by name (C2-R19 depth bound 32, C2-R23 zero-row compare-and-set, C2-R22 per-operation status) and the device rows at 6bb8758 are in docs/verification/P3-02-fact-schema.md.

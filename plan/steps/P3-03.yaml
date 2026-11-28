@@ -54,3 +54,5 @@ rollback: "Pure functions; no persistence impact."
 
 notes: >
   2026-11-28 tablet (API 26) at 6bb8758: no instrumented test class is named in this step (JVM extractor tests only).
+
+  Review sweep 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): done. JVM totals and the boundary checks are in docs/verification/P3-03-typed-extractors.md. The Android-free claim rests on a grep of facts/extract (no android import), not on a test.
