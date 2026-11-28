@@ -199,3 +199,19 @@ No other production file changed.
 ### Unverified
 
 - Item 3 and item 8 (LargeFont) remain failing device gaps.
+
+## Review gap closure (2026-11-28)
+
+- Signing path: `SigningPathTest` pins `signingPathFor(sdkInt)` for API 26, 27 (legacy
+  `signatures`) and 28, 29, 30, 36 (`signingInfo`). RED 25ba837 failed before GREEN
+  df73fe4 (commit order); no separate mutation run is recorded.
+- Physical API 26 run of `SigningPathTest`: JVM only; the signing branch on API 26 is
+  still a device gap until the tablet run is recorded.
+
+- Gate fix (commit 5604b2b): the first gate run failed `:app:lintDebug` with three `InlinedApi`/`NewApi` errors at `AppAboutPort.kt:48-49`, because lint cannot see the API 28 guard through `signingPathFor()`. The API 28 branch carries `@SuppressLint("NewApi", "InlinedApi")` with a stated reason; `SigningPathTest` still pins the guard.
+
+### Gate, 2026-11-28 (review gap closure)
+
+Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
+Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
+`scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.

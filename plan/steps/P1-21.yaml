@@ -121,6 +121,8 @@ notes: >
 
   2026-11-28 tablet (API 26) at 6bb8758: AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set); SecureWindowUiTest not present / zero cases.
 
+  2026-11-28 review gap closure: SigningPathTest pins signingPathFor(sdkInt), API 26 and 27 on the legacy signatures path, 28 and up on signingInfo (RED 25ba837 failed before GREEN df73fe4). The API 26 signing branch on the physical tablet is still an open device gap; see docs/verification/P1-21-min-sdk-26.md. Status unchanged.
+
 evidence: >
   RED d9c3ed6 (ManifestBoundaryTest, AllowedAuthenticatorsTest, ApiLevelResourceTest: 5 failed of 10 before GREEN).
   GREEN 0077c38: :app:testDebugUnitTest --tests AllowedAuthenticatorsTest, ManifestBoundaryTest, ApiLevelResourceTest: 2/2, 7/7, 1/1 pass.
