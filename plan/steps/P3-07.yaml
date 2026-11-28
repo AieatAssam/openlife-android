@@ -31,6 +31,11 @@ evidence: >
   compile androidTest :eval:test) BUILD SUCCESSFUL, exit 0. Full record:
   docs/verification/P3-07-facts-search.md.
 notes: >
+  Review 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): done.
+  Dependencies P3-04 and P2-08 are done; the criterion is evidenced on the tablet at 6bb8758
+  (docs/verification/device-main-2026-11-28-b.md); the C2-R14 amendment is written in
+  docs/capabilities/C2.md (greatest rowid, S-01).
+
   Viewer versus search divergence, a finding for P3-05: the viewer shows the latest
   revision in any state (P2-01-R1); search shows the READY pointer reading. For a STALE
   latest reading, search shows the older READY reading. Not changed here, per the
