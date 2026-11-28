@@ -39,6 +39,7 @@ import org.openlife.vault.repository.VaultResetResult
 import org.openlife.vault.repository.VerifyReport
 import org.openlife.vault.search.SearchHit
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * P1-20-R1: an in-memory [AppContainer] for hosting the real navigation
@@ -63,6 +64,12 @@ class FakeAppContainer(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val sourceList = MutableStateFlow(initialSources)
 
+    /**
+     * P1-19 (earlier-reading guard): every OCR or source write that reaches this container's stores, by name. A test
+     * that expects "no write" reads this list; an empty list means the store was never asked.
+     */
+    val recordedWrites = CopyOnWriteArrayList<String>()
+
     override val scrubber = ContentScrubber()
     override val internalLinks = InternalLinks()
     override val searchBackend = SearchBackend { flowOf(searchHits) }
@@ -76,16 +83,26 @@ class FakeAppContainer(
 
             override fun observeReading(sourceId: UUID, revisionId: UUID): Flow<OcrView?> = flowOf(readingView(revisionId))
 
-            override suspend fun run(sourceId: UUID): OcrRunResult =
-                OcrRunResult.Failed(null, OcrFailureReason.SOURCE_NOT_READY)
+            override suspend fun run(sourceId: UUID): OcrRunResult {
+                recordedWrites += "run"
+                return OcrRunResult.Failed(null, OcrFailureReason.SOURCE_NOT_READY)
+            }
 
-            override suspend fun correct(revisionId: UUID, spanId: UUID?, correctedText: String) = Unit
+            override suspend fun correct(revisionId: UUID, spanId: UUID?, correctedText: String) {
+                recordedWrites += "correct"
+            }
 
-            override suspend fun review(revisionId: UUID, reviewState: OcrReviewState) = Unit
+            override suspend fun review(revisionId: UUID, reviewState: OcrReviewState) {
+                recordedWrites += "review"
+            }
 
-            override suspend fun rejectSpan(spanId: UUID) = Unit
+            override suspend fun rejectSpan(spanId: UUID) {
+                recordedWrites += "rejectSpan"
+            }
 
-            override suspend fun undoRejectSpan(spanId: UUID) = Unit
+            override suspend fun undoRejectSpan(spanId: UUID) {
+                recordedWrites += "undoRejectSpan"
+            }
         },
         scope,
     )
@@ -106,7 +123,9 @@ class FakeAppContainer(
             onResult(DeleteResult.Deleted)
         }
 
-        override fun setUserContentKind(sourceId: UUID, kind: UserContentKind?) = Unit
+        override fun setUserContentKind(sourceId: UUID, kind: UserContentKind?) {
+            recordedWrites += "setUserContentKind"
+        }
 
         override suspend fun retryVault() = Unit
 
