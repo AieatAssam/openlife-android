@@ -68,7 +68,7 @@ verification:
     - "Tests; FTS availability result; search latency for 500 spans."
 
 acceptance_criteria:
-  - "Search returns linked results in under 200 ms for 500 spans on the emulator; deletion removes hits; no plaintext outside the database."
+  - "Search returns linked results in under 200 ms for 500 spans on the physical API 26 tablet; deletion removes hits; no plaintext outside the database."
 
 docs_to_update:
   - docs/decisions/0010-local-search.md, docs/capabilities/C1.md (C1-R10 search), docs/THREAT_MODEL.md (index inside vault)
@@ -83,3 +83,5 @@ notes: >
   navigation if P1-20 has landed; otherwise P1-20 migrates it.
 
   2026-11-28 tablet (API 26) at 6bb8758: FtsAvailabilityTest 2/2 passed; SearchRepositoryTest 9/9 passed; SearchScreenTest 3/3 passed.
+
+  2026-11-28 amendment (coordinating session, under the owner's delegation of 2026-11-24): the measurement device is the physical API 26 tablet, because emulators are not used in this project (CLAUDE.md "Device testing"). The acceptance criterion "under 200 ms for 500 spans" now reads "on the physical API 26 tablet" to match.

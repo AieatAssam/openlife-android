@@ -263,7 +263,7 @@ class SearchRepositoryTest {
                 "?, NULL)",
             arrayOf<Any?>(
                 revisionId, factId, origin, canonical, status,
-                if (stale) "READING_REPLACED" else null, if (stale) 2L else null, clock++,
+                if (stale) "READING_REPLACED" else null, if (stale) 2L else null, rows.nextClock(),
             ),
         )
         if (evidence != null) {
@@ -293,55 +293,18 @@ class SearchRepositoryTest {
         return false
     }
 
-    private fun source(id: String, state: String = "READY") {
-        if (state == "READY") {
-            sql.execSQL(
-                "INSERT INTO sources(id, state, importedAt, intakeKind, mimeType, byteCount, sha256, width, height, " +
-                    "orientation, wrappedDek, artefactVersion) VALUES (?, 'READY', 1, 'SHARE', 'image/png', 10, X'01', " +
-                    "10, 10, 'NORMAL', X'02', 1)",
-                arrayOf<Any?>(id),
-            )
-        } else {
-            sql.execSQL(
-                "INSERT INTO sources(id, state, importedAt, intakeKind) VALUES (?, ?, 1, 'SHARE')",
-                arrayOf<Any?>(id, state),
-            )
-        }
-    }
+    private val rows by lazy { SearchRows(sql) }
 
-    private var clock = 1L
+    private fun source(id: String, state: String = "READY") = rows.source(id, state)
 
-    private fun revision(id: String, sourceId: String, state: String = "READY", reviewState: String = "UNREVIEWED") {
-        sql.execSQL(
-            "INSERT INTO ocr_revisions(id, sourceId, state, engineId, modelVersion, orientation, sourceDigest, " +
-                "startedAt, extractedAt, reviewState, failureReason, charCount, spanCount) " +
-                "VALUES (?, ?, ?, 'test', '1', 'NORMAL', X'01', ?, ?, ?, NULL, 0, 0)",
-            arrayOf<Any?>(id, sourceId, state, clock, clock++, reviewState),
-        )
-        // C2-R14: the first READY reading of a Source is its current reading; a later test moves it.
-        if (state == "READY") {
-            sql.execSQL(
-                "UPDATE sources SET currentOcrRevisionId = ? WHERE id = ? AND currentOcrRevisionId IS NULL",
-                arrayOf<Any?>(id, sourceId),
-            )
-        }
-    }
+    private fun revision(id: String, sourceId: String, state: String = "READY", reviewState: String = "UNREVIEWED") =
+        rows.revision(id, sourceId, state, reviewState)
 
-    private fun span(id: String, revisionId: String, ordinal: Int, text: String) {
-        sql.execSQL(
-            "INSERT INTO ocr_spans(id, revisionId, ordinal, text, confidence, coordinateSystem, `left`, top, `right`, " +
-                "bottom) VALUES (?, ?, ?, ?, NULL, 'SOURCE_PIXELS', 1, 1, 5, 5)",
-            arrayOf<Any?>(id, revisionId, ordinal, text),
-        )
-    }
+    private fun span(id: String, revisionId: String, ordinal: Int, text: String) =
+        rows.span(id, revisionId, ordinal, text)
 
-    private fun correction(id: String, revisionId: String, spanId: String?, text: String) {
-        sql.execSQL(
-            "INSERT INTO ocr_user_revisions(id, revisionId, spanId, correctedText, createdAt, actor) " +
-                "VALUES (?, ?, ?, ?, ?, 'USER')",
-            arrayOf<Any?>(id, revisionId, spanId, text, clock++),
-        )
-    }
+    private fun correction(id: String, revisionId: String, spanId: String?, text: String) =
+        rows.correction(id, revisionId, spanId, text)
 
     private companion object {
         const val A = "a0000000-0000-0000-0000-00000000000a"
