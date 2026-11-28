@@ -2,6 +2,7 @@ package org.openlife.app.ui.brand
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -33,7 +34,7 @@ fun OpenLifeButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = OpenLifeButtonShape,
         colors = colors,
@@ -52,7 +53,7 @@ fun OpenLifeOutlinedButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = OpenLifeButtonShape,
         colors = colors,
@@ -71,7 +72,7 @@ fun OpenLifeTextButton(
 ) {
     TextButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = OpenLifeButtonShape,
         colors = colors,
@@ -89,7 +90,7 @@ fun OpenLifeFilledTonalButton(
 ) {
     FilledTonalButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = OpenLifeButtonShape,
         colors = colors,
