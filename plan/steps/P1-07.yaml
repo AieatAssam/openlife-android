@@ -89,3 +89,6 @@ docs_to_update:
 risks:
   - "BiometricPrompt on API 29 with device credential has quirks; the compat path is tested on the API 29 CI leg."
 rollback: "Feature flag off by default; remove Settings entry."
+
+notes: >
+  2026-11-28 tablet (API 26) at 6bb8758: AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set).

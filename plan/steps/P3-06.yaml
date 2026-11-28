@@ -151,3 +151,5 @@ notes: >
     26.9 s). Reports saved as facts-image-*-after-followup-2026-11-28.txt.
   - Device-verification gap: none new. The tablet run used the stay-on setting
     only while it ran and restored it to 0.
+
+  2026-11-28 tablet (API 26) at 6bb8758: FactsImageEval 0/1 passed; FactsImageEval 1 failed: measureBothEnginesOverTheFactsImages (opt-in not set).

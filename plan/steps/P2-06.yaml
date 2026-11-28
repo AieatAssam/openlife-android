@@ -143,3 +143,5 @@ notes: >
   reviewer who did not implement it. P1-20 depends on this step and
   restructures the final viewer, so keep the evidence composables
   state-in/callbacks-out to ease that move.
+
+  2026-11-28 tablet (API 26) at 6bb8758: EvidenceNavigationTest 8/8 passed; OcrDatabaseTest 9/9 passed; OcrRepositoryTest 19/19 passed; ViewerScreenC1Test 10/10 passed.

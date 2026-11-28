@@ -56,3 +56,6 @@ docs_to_update:
 risks:
   - "Owner availability; the step's agent part is done when the runbooks and CI evidence are in; the owner part is tracked as OA-3."
 rollback: "Docs only."
+
+notes: >
+  2026-11-28 tablet (API 26) at 6bb8758: no instrumented test class is named in this step; device gap recorded in the sweep audit only.

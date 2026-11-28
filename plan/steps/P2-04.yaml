@@ -64,3 +64,6 @@ docs_to_update:
 risks:
   - "Synthetic receipts may be easier than real ones; the receipt threshold is deliberately looser and the beta (P5-04) collects qualitative feedback without collecting images."
 rollback: "Eval set remains useful regardless."
+
+notes: >
+  2026-11-28 tablet (API 26) at 6bb8758: OcrEvaluationTest 0/1 passed; OcrEvaluationTest 1 failed: evaluateRegisteredEnginesOverTheFixtureSet (opt-in not set).

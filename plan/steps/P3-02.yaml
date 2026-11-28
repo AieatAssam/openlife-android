@@ -173,3 +173,5 @@ notes: >
     CI_HOST_SQLITE = 3.37.2.
   - Added device check: read sqlite_version() on an opened vault in an
     instrumented test and record it.
+
+  2026-11-28 tablet (API 26) at 6bb8758: DeletionRepositoryTest 11/11 passed; FactDatabaseSqlCipherTest 1/1 passed; FactRepositoryTest 2/2 passed; OcrDatabaseTest 9/9 passed.

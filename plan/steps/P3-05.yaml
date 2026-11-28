@@ -102,6 +102,8 @@ notes: >
   application scope. Open: the U-03 read-only guard has no instrumented test; see
   docs/verification/P3-05-facts-ui.md "Review fixes U-01..U-06 and cleanup".
 
+  2026-11-28 tablet (API 26) at 6bb8758: EarlierReadingViewerTest 3/3 passed; EvidenceNavigationTest 8/8 passed; FactsFlowTest 13/13 passed; FactsInertValuesTest 1/1 passed; FactsScreenTest 2/2 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; OcrRepositoryTest 19/19 passed; ScreenSemanticsTest 1/2 passed; ScreenSemanticsTest 1 failed: everyScreenPassesAccessibilityChecks; ViewerScreenC1Test 10/10 passed; ViewerScreenTest 3/3 passed.
+
 
 evidence: >
   docs/verification/P3-05-facts-ui.md (requirement to test, device totals, gaps). HEAD 5488566.

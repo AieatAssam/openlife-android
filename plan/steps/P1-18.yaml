@@ -163,3 +163,5 @@ notes: >
   (commit 190be81). Routed elsewhere: V-05 -> P2-05; V-13 -> P1-12;
   V-15 -> P2-04; VS-2 -> P2-08, P3-02, P4-02; VS-3 -> P3-02, P3-04, P7-02.
   V-14 is in scope (R17) but sequenced after P2-06 merges.
+
+  2026-11-28 tablet (API 26) at 6bb8758: DatabasePragmaTest 2/2 passed; DeletionRepositoryTest 11/11 passed; ImportRepositoryTest 35/35 passed; KeystoreWrapperTest 9/9 passed; OcrDatabaseTest 9/9 passed; OcrRepositoryTest 19/19 passed; RecoveryRepositoryTest 22/22 passed; SourceDaoTest 1/1 passed; SourceViewRepositoryTest 4/4 passed; VaultBootstrapperTest 14/14 passed; VaultResetRepositoryTest 4/4 passed; VerifyAllTest 4/4 passed.

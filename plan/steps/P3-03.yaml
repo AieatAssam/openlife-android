@@ -51,3 +51,6 @@ acceptance_criteria:
 docs_to_update: [docs/capabilities/C2.md (rule versions table)]
 risks: ["Locale variety; keep English/ISO for v0.3.0 and record."]
 rollback: "Pure functions; no persistence impact."
+
+notes: >
+  2026-11-28 tablet (API 26) at 6bb8758: no instrumented test class is named in this step (JVM extractor tests only).
