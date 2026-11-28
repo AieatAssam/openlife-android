@@ -1,5 +1,6 @@
 package org.openlife.app.settings
 
+import android.annotation.SuppressLint
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteException
@@ -43,6 +44,8 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
      * 26-27 have no signing info; their `signatures` array holds the same
      * certificates that signed this APK (no rotation history exists there).
      */
+    // Lint cannot see the API 28 guard through signingPathFor(); SigningPathTest pins that guard.
+    @SuppressLint("NewApi", "InlinedApi")
     private fun signingCertificateBytes(): List<ByteArray> {
         if (signingPathFor(Build.VERSION.SDK_INT) == SigningPath.SIGNING_INFO) {
             val info = packageInfo(PackageManager.GET_SIGNING_CERTIFICATES)
