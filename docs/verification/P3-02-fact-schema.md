@@ -207,3 +207,28 @@ Recorded by the coordinating session under the owner's delegation of 2026-11-24.
 - FactDatabaseSqlCipherTest: versionFiveVaultWithRowsMigratesToTheC2SchemaOnSqlCipher passed.
 - FactRepositoryTest: correctionOnSpanMarksDependentRevisionsStale and basisEdgeMustPointToAnOlderRevisionOfTheSameFact passed.
 - OcrFactHooksTest: 11 cases passed, including staleTrigger_SPAN_CORRECTED, staleTrigger_BASIS_STALE, staleTrigger_SPAN_REJECTED, staleTrigger_READING_REJECTED, staleTrigger_READING_REPLACED, staleTrigger_READING_CORRECTED, undoRejectBumpsEpoch, autoRunAfterReadyCreatesFactsOnce, onReadyFailureStillCompletesOcr, lateFinisherDoesNotStaleCurrentFacts and staleMarkFailureRollsBackPointerMoveSpansAndEpoch.
+
+## 2026-11-28 invariant tests: C2-R19, C2-R22, C2-R23, C2-R52
+
+Branch `plan/P3-02-invariant-tests`. JVM only (host SQLite and source-scan boundaries); no device run, and no device or emulator was used. Each rule was checked against the existing tests by reading them first. The existing tests did not name these rules, and none exercised them, so each rule got a new test and a recorded mutation.
+
+| Rule | Enforced by (test class.method) | JVM or device | Mutation (reverted; git checkout or revert verified) | Failing output line |
+| --- | --- | --- | --- | --- |
+| C2-R19 depth bound (commit 04e0eaa) | `FactStaleDepthTest.aChainDeeperThanTheBoundIsRefusedNotTruncated` (new; `aChainWithinTheBoundIsWalkedToItsEnd` guards the other side) | JVM, stub `HostFactDao` | `FactStaleMarker.kt` check `depth < FactLimits.MAX_TRAVERSAL_DEPTH` changed to `depth < Int.MAX_VALUE` | `expected java.lang.IllegalStateException to be thrown, but nothing was thrown` |
+| C2-R22 per-operation status (commit 10c73ad) | `FactStatusRecomputeTest.everyRevisionEqualsItsRecomputedStatusAfterEveryOperation` (new; compares every revision with `FactStatusRules.recompute` after each operation) | JVM, host SQLite | `FactStatusRules.next`: REJECTED with REOPEN returns `FactStatus.UNREVIEWED` instead of `initial` | `candidates reopened to CLARIFICATION_NEEDED: status of c is its recomputed status expected:<CLARIFICATION_NEED[ED]> but was:<UNREVIEW[ED]>` |
+| C2-R23 refused transitions and zero-row compare-and-set (commit 17ded73) | `FactTransitionRefusalTest.transitionsOutsideTheTableAreRefusedWithoutWriting` and `FactTransitionRefusalTest.aStatusCompareAndSetWithAStaleFromStatusMatchesNoRow` (new); the mutation fails the second | JVM, host SQLite | `FactDao.kt` `FactSql.SET_STATUS`: `AND status = :from` replaced by `AND :from IS NOT NULL` (always true) | `from CONFIRMED, but x is UNREVIEWED: zero rows expected:<0> but was:<1>` |
+| C2-R52 writes only through repositories; UI never touches DAOs (commit a20cfd1) | `FactWriteBoundaryTest.theAppNeverNamesADao` and `FactWriteBoundaryTest.onlyTheRepositoryBodiesWriteFactAndOcrRows` (new; source scan) | JVM, source scan | a DAO write line appended to `app/src/main/java/org/openlife/app/ui/facts/FactsPresenter.kt` and to `vault/src/main/java/org/openlife/vault/repository/SearchRepository.kt` | `the UI never touches DAOs (C2-R52) expected:<[]> but was:<[FactsPresenter.kt]>`; `only FactRepository, FactExtractionRepository and OcrRepository write these rows (C2-R52) expected:<[]> but was:<[SearchRepository.kt, FactsPresenter.kt]>` |
+
+Mutation notes:
+- The first C2-R23 mutation (deleting `AND status = :from` from `FactSql.SET_STATUS`) was rejected by Room at `:vault:kspDebugKotlin` because the `:from` parameter became unused. That run proved nothing about the test. The always-true condition was used instead; it compiles and fails the test.
+
+Not closed by these tests (open, for the owner):
+- C2-R19 bound: the rule says "bounded at depth 32" and does not say whether depth 32 itself is allowed. `FactStaleMarker` throws when a node at depth 32 is reached (direct dependents are depth 0). The test pins only that a chain far past the bound is refused, not truncated. The exact off-by-one is not pinned.
+- C2-R19 reachability: the C2 triggers allow a BASIS edge only from a USER revision to a non-USER revision of the same fact (`FactSchemaTriggers.kt`, `c2_dependency_edges_insert`), so any graph the triggers build is at most two levels deep. The bound is a guard against a corrupt graph; the test reaches it through a stub DAO.
+- C2-R22: production never calls `FactStatusRules.recompute`. Status is stored and moved by `FactStatusRules.next` under compare-and-set. The test uses `recompute` as an oracle over the stored values.
+- C2-R23: the lost-compare-and-set path (`FactWriter.review`, `check(dao.setStatus(...) == 1)`) is not reached by any test. The zero-row behaviour is tested at the DAO level. `FactWriter.clarify` refusal on a REJECTED candidates revision is enforced in code (`candidatesBasis`, `FactWriter.kt`) and is not tested.
+- All four are host-SQLite or source-scan proofs. Nothing ran on the tablet.
+
+Failing lines above were copied from `vault/build/test-results/testDebugUnitTest/TEST-*.xml` after each mutation was applied, run with `--rerun` on the single class, and then reverted with `git checkout`.
+
+Judgement for the owner (C2-R52): `FactWriteBoundaryTest` allow-lists `OcrRepository.kt` as the §4.7 owner, as C2-R52's parenthesis allows. That file calls `ocrDao.insertRevision` (line 141) and `factDao().bumpFactInputEpoch` (lines 369, 391) directly, not through FactRepository. The scan cannot tell whether `bumpFactInputEpoch` (a sources-table write) is a §4 write. The test passes on this allowance and does not rule on it.
