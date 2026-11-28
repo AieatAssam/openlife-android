@@ -2,16 +2,20 @@ package org.openlife.app.intake
 
 import android.app.Activity
 import android.content.Intent
-import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,11 +84,22 @@ class InternalLinkTest {
         }
     }
 
+    /** Waits on the activity's DESTROYED lifecycle stage, delivered by the test lifecycle monitor. */
     private fun awaitDestroyed(activity: Activity) {
-        val deadline = SystemClock.uptimeMillis() + WAIT_MS
-        while (!activity.isDestroyed) {
-            check(SystemClock.uptimeMillis() < deadline) { "MainActivity was not destroyed after finish()" }
-            SystemClock.sleep(POLL_MS)
+        if (activity.isDestroyed) return
+        val destroyed = CountDownLatch(1)
+        val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+        val callback = ActivityLifecycleCallback { changed, stage ->
+            if (changed === activity && stage == Stage.DESTROYED) destroyed.countDown()
+        }
+        monitor.addLifecycleCallback(callback)
+        try {
+            // Re-check after registering: DESTROYED may have been dispatched before the callback existed.
+            if (!activity.isDestroyed) {
+                check(destroyed.await(WAIT_MS, TimeUnit.MILLISECONDS)) { "MainActivity was not destroyed after finish()" }
+            }
+        } finally {
+            monitor.removeLifecycleCallback(callback)
         }
     }
 
@@ -101,7 +116,6 @@ class InternalLinkTest {
     private companion object {
         const val WAIT_MS = 30_000L
         const val REFUSAL_MS = 5_000L
-        const val POLL_MS = 50L
         const val IMPORT = "Import from photos"
         const val IMAGE = "Saved image"
     }

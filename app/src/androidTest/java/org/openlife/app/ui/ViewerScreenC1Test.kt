@@ -3,6 +3,7 @@ package org.openlife.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
@@ -394,8 +395,8 @@ class ViewerScreenC1Test {
             )
         }
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { ocr.run(sourceId) }
-        val finished = awaitNonNull("OCR finished") {
-            ocr.state(sourceId).value.takeIf { it is OcrUiState.Ready || it is OcrUiState.Failed }
+        val finished = kotlinx.coroutines.withTimeout(60_000) {
+            ocr.state(sourceId).first { it is OcrUiState.Ready || it is OcrUiState.Failed }
         }
         val revisionId = (finished as? OcrUiState.Ready)?.revisionId
         composeRule.onNodeWithText("Extract text on this device").assertDoesNotExist()
@@ -428,19 +429,21 @@ class ViewerScreenC1Test {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 intake.startImport(java.io.ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
             }
-            val settled = awaitNonNull {
-                intake.state.value.takeIf { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
+            val settled = kotlinx.coroutines.withTimeout(60_000) {
+                intake.state.first { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
             }
             if (settled is IntakeUiState.Preview) {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { intake.confirmSave() }
-                awaitNonNull { intake.state.value as? IntakeUiState.Saved }
+                kotlinx.coroutines.withTimeout(60_000) { intake.state.first { it is IntakeUiState.Saved } }
                 return settled.sourceId
             }
+            // Busy is a lock held by a read left over from an earlier test; back off, then retry.
             kotlinx.coroutines.delay(BUSY_RETRY_DELAY_MS)
         }
         throw AssertionError("import stayed Busy")
     }
 
+    // Used only for a deletion callback and UI-recomposition conditions, which expose no flow to await.
     private suspend fun <T : Any> awaitNonNull(what: String = "condition", timeoutMs: Long = 60_000, read: () -> T?): T {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {

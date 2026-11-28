@@ -11,20 +11,27 @@ class ScriptedAuthenticator(@Volatile var available: LockAvailability = LockAvai
     BiometricAuthenticator {
     val requests = AtomicInteger()
     private val pending = AtomicReference<((AuthOutcome) -> Unit)?>(null)
+    private val lock = Object()
 
     override fun availability(): LockAvailability = available
 
     override fun authenticate(activity: FragmentActivity, onResult: (AuthOutcome) -> Unit) {
-        pending.set(onResult)
-        requests.incrementAndGet()
+        synchronized(lock) {
+            pending.set(onResult)
+            requests.incrementAndGet()
+            lock.notifyAll()
+        }
     }
 
+    /** Waits on the request monitor until [authenticate] has stored a pending callback. */
     fun awaitRequest(timeoutMs: Long = WAIT_MS) {
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
-        while (pending.get() == null) {
-            check(System.nanoTime() < deadline) { "no authentication was requested" }
-            // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
-            Thread.sleep(POLL_MS)
+        synchronized(lock) {
+            while (pending.get() == null) {
+                val leftNanos = deadline - System.nanoTime()
+                check(leftNanos > 0) { "no authentication was requested" }
+                lock.wait(TimeUnit.NANOSECONDS.toMillis(leftNanos).coerceAtLeast(1L))
+            }
         }
     }
 
@@ -35,6 +42,5 @@ class ScriptedAuthenticator(@Volatile var available: LockAvailability = LockAvai
 
     private companion object {
         const val WAIT_MS = 30_000L
-        const val POLL_MS = 50L
     }
 }

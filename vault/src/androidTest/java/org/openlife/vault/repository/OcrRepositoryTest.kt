@@ -144,6 +144,7 @@ class OcrRepositoryTest {
         val started = CompletableDeferred<Unit>()
         val engine = TestEngine {
             started.complete(Unit)
+            // Blocks until the repository cancels this call; nothing is waited for by time here.
             delay(Long.MAX_VALUE)
             OcrEngineOutput(emptyList())
         }
@@ -249,7 +250,8 @@ class OcrRepositoryTest {
     @Test
     fun engineTimeoutIsReportedAsCancelledTimeoutAndDoesNotPropagate(): Unit = runBlocking {
         val sourceId = prepareAndSave()
-        // An engine-side timeout (any layer) must not escape as a cancellation of the caller.
+        // An engine-side timeout (any layer) must not escape as a cancellation of the caller. The 50 ms
+        // timeout and the 5 s engine delay are the behaviour under test: the delay must be cut short.
         val repository = repository(TestEngine { kotlinx.coroutines.withTimeout(50) { delay(5_000) }; OcrEngineOutput(emptyList()) })
 
         val result = runCatching { repository.runOcr(sourceId) }
@@ -265,6 +267,7 @@ class OcrRepositoryTest {
     @Test
     fun repositoryDeadlineIsReportedAsTimeout(): Unit = runBlocking {
         val sourceId = prepareAndSave()
+        // The 100 ms repository deadline is the behaviour under test; the engine's 5 s delay must be cut short.
         val repository = repository(TestEngine { delay(5_000); OcrEngineOutput(emptyList()) }, deadlineMillis = 100)
 
         val result = repository.runOcr(sourceId)
@@ -334,7 +337,7 @@ class OcrRepositoryTest {
         override fun cancel() {
             events += "task cancelled"
             Thread {
-                // P1-20-R8: simulates an engine that settles late after cancel; the delay is the behaviour under test.
+                // Simulates an engine that settles late after cancel; the delay is the behaviour under test.
                 Thread.sleep(200)
                 events += "task settled"
                 listener?.invoke(Result.failure(java.util.concurrent.CancellationException("engine stopped")))

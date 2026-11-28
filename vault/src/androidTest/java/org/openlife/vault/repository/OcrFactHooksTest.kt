@@ -289,6 +289,7 @@ class OcrFactHooksTest {
         onReady = onReady,
     )
 
+    // Rows are written by the repository's own worker and read here through raw SQL, which exposes no flow.
     private suspend fun awaitRevisionCount(count: Long) = withContext(Dispatchers.Default) {
         withTimeout(TIMEOUT_MS) {
             while (scalar("SELECT COUNT(*) FROM ocr_revisions") < count) delay(POLL_MS)

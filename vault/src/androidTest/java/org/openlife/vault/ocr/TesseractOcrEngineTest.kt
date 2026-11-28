@@ -10,11 +10,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.util.Collections
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,10 +33,11 @@ import kotlin.math.abs
 class TesseractOcrEngineTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val dataDir = File(context.noBackupFilesDir, "test-tessdata-${UUID.randomUUID()}")
-    private val events = Collections.synchronizedList(mutableListOf<String>())
+    // Engine events arrive on the engine's threads; a StateFlow lets each test await one event.
+    private val eventLog = MutableStateFlow(emptyList<String>())
     private val engine = TesseractOcrEngine(
         TessdataInstaller(dataDir, openAsset = { context.assets.open(TessdataInstaller.ASSET_PATH) }),
-        events = { events += it },
+        events = { event -> eventLog.update { it + event } },
     )
 
     @After
@@ -86,7 +88,7 @@ class TesseractOcrEngineTest {
         val job = launch(Dispatchers.Default) { engine.extract(input(page, Orientation.NORMAL)) }
         // "recognizing" is the first progress callback with percent > 0.
         // stop() is sampled between words, so this waits out the cold first word.
-        withTimeout(START_TIMEOUT_MS) { while ("recognizing" !in events) delay(POLL_MS) }
+        withTimeout(START_TIMEOUT_MS) { eventLog.first { "recognizing" in it } }
 
         val started = System.nanoTime()
         job.cancelAndJoin()
@@ -94,6 +96,7 @@ class TesseractOcrEngineTest {
 
         assertTrue(job.isCancelled)
         assertTrue("stop() ends recognition promptly (took ${stoppedWithinMs}ms)", stoppedWithinMs < STOP_BUDGET_MS)
+        val events = eventLog.value
         val stop = events.indexOf("stop")
         val settled = events.indexOf("settled")
         val recycled = events.indexOf("recycled")
@@ -104,12 +107,13 @@ class TesseractOcrEngineTest {
     @Test
     fun earlyCancellationFreesNativeStateOnceRecognitionReturns(): Unit = runBlocking {
         val job = launch(Dispatchers.Default) { engine.extract(input(twoLineReceipt(), Orientation.NORMAL)) }
-        withTimeout(START_TIMEOUT_MS) { while ("recognition-started" !in events) delay(POLL_MS) }
+        withTimeout(START_TIMEOUT_MS) { eventLog.first { "recognition-started" in it } }
 
         job.cancelAndJoin()
 
         assertTrue(job.isCancelled)
-        withTimeout(START_TIMEOUT_MS) { while ("recycled" !in events) delay(POLL_MS) }
+        withTimeout(START_TIMEOUT_MS) { eventLog.first { "recycled" in it } }
+        val events = eventLog.value
         assertTrue("freed only after the native call settled: $events", events.indexOf("settled") < events.indexOf("recycled"))
     }
 
@@ -175,7 +179,6 @@ class TesseractOcrEngineTest {
         const val DENSE_LINE = "aa bb cc dd ee ff"
         const val START_TIMEOUT_MS = 30_000L
         const val STOP_BUDGET_MS = 5_000L
-        const val POLL_MS = 10L
         const val NANOS_PER_MS = 1_000_000L
     }
 }

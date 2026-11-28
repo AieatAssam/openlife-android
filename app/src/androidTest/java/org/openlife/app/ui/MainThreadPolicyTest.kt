@@ -8,12 +8,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,15 +57,16 @@ class MainThreadPolicyTest {
             withContext(Dispatchers.Main) {
                 intake.startImport(ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
             }
-            val settled = await {
-                intake.state.value.takeIf { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
+            val settled = withTimeout(AWAIT_MS) {
+                intake.state.first { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
             }
+            // Busy is a lock held by a read from an earlier test; backing off lets that read finish.
             preview = settled as? IntakeUiState.Preview ?: run { delay(BUSY_RETRY_DELAY_MS); null }
         }
         checkNotNull(preview) { "import stayed Busy" }
 
         withContext(Dispatchers.Main) { intake.confirmSave() }
-        await { intake.state.value as? IntakeUiState.Saved }
+        withTimeout(AWAIT_MS) { intake.state.first { it is IntakeUiState.Saved } }
         val sourceId = preview!!.sourceId
 
         val access = application.vault() as VaultAccess.Ready
@@ -75,31 +78,21 @@ class MainThreadPolicyTest {
         val ocrState = ocr.state(sourceId)
         val observer = kotlinx.coroutines.CoroutineScope(Dispatchers.Main).launch { ocrState.collect {} }
         withContext(Dispatchers.Main) { ocr.run(sourceId) }
-        await {
-            ocrState.value.takeIf {
-                it !is OcrUiState.Running && it !is OcrUiState.Idle && it !is OcrUiState.Loading
-            }
+        withTimeout(AWAIT_MS) {
+            ocrState.first { it !is OcrUiState.Running && it !is OcrUiState.Idle && it !is OcrUiState.Loading }
         }
         observer.cancel()
 
-        val deleted = AtomicReference<DeleteResult?>(null)
-        withContext(Dispatchers.Main) { list.delete(sourceId) { deleted.set(it) } }
-        assertTrue(await { deleted.get() } is DeleteResult.Deleted)
+        val deleted = CompletableDeferred<DeleteResult>()
+        withContext(Dispatchers.Main) { list.delete(sourceId) { deleted.complete(it) } }
+        assertTrue(withTimeout(AWAIT_MS) { deleted.await() } is DeleteResult.Deleted)
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-    }
-
-    private suspend fun <T : Any> await(timeoutMs: Long = 60_000, read: () -> T?): T {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            read()?.let { return it }
-            delay(50)
-        }
-        throw AssertionError("condition not met within ${timeoutMs}ms")
     }
 
     private companion object {
         const val BUSY_RETRIES = 5
         const val BUSY_RETRY_DELAY_MS = 500L
+        const val AWAIT_MS = 60_000L
     }
 
     private fun uniqueJpeg(): ByteArray {

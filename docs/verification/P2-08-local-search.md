@@ -495,3 +495,61 @@ Not re-run in this record: the recorded mutations (the 41/1 workflow mutation
 and the `androidTestImplementation` boundary mutation, both from the earlier
 session), the older-engine bisect, and every device check. Those stay as stated
 above.
+
+## 2026-11-28: 500-span search latency on the physical tablet (review gap closed)
+
+**Amendment.** The acceptance criterion "under 200 ms for 500 spans on the
+emulator" is measured on the physical API 26 tablet instead. The coordinating
+session made this change under the owner's 2026-11-24 delegation, because
+emulators are not used in this project (CLAUDE.md "Device testing"). The
+amendment is dated in `plan/steps/P2-08.yaml`.
+
+**Device.** Huawei AGS2-W09, Android 8.0.0, `ro.build.version.sdk=26`, adb
+serial `U8BBB20806201256`. The screen was kept awake before the run, and
+`stay_on_while_plugged_in` was set back to 0 after the runs.
+
+**Commit.** `abce0d2` on `plan/review-gaps-p208-p120`, which adds
+`SearchTimingTest` and `SearchRows`. Nothing was pushed.
+
+**Command.**
+`./gradlew :vault:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.openlife.vault.search.SearchTimingTest -Pandroid.testInstrumentationRunnerArguments.p208Timing=true`
+- Build result: `BUILD SUCCESSFUL in 33s`.
+- XML `vault/build/outputs/androidTest-results/connected/debug/`: `tests=1
+  failures=0 errors=0 skipped=0 time=3.459`.
+
+**Workload.** This is what the test does; the rows are synthetic (a fixed-seed
+generator, no document text).
+- An encrypted vault is built through `OpenLifeDatabaseFactory`, as in
+  `SearchRepositoryTest`.
+- Ten READY Sources hold 500 OCR spans in total, inserted through `SearchRows`.
+- Three query shapes run once each as a warm-up, then 20 measured runs in
+  rotation: one term, two terms, and a prefix.
+- Each measured run goes through `SearchRepository.search(...).first()`,
+  including the result linking. Each run asserts that the hits are non-empty
+  and that every hit has a span id.
+- Only the shape index is logged, never the query text.
+
+**Numbers.** The logcat line is verbatim (`adb logcat -d -s P208Timing:I`):
+
+```
+spans=500 sources=10 runs=20 minMs=47.45 medianMs=67.33 p95Ms=88.27 maxMs=91.17 runsMs=[88.27, 59.34, 76.44, 91.17, 53.11, 80.59, 67.25, 50.19, 68.61, 82.31, 47.45, 67.41, 68.40, 48.27, 62.78, 67.56, 56.19, 75.92, 64.97, 47.62]
+```
+
+- p95 is nearest-rank over 20 runs (the 19th value): 88.27 ms, under the
+  200 ms threshold. The threshold was not changed.
+- This is a single session with one run of the opt-in class. A second session
+  is not recorded here.
+
+**Regression check.** `SearchRepositoryTest` was touched by the `SearchRows`
+extraction (its helpers now delegate). It was run again on the same tablet:
+`tests=9 failures=0 skipped=0`, all nine names as before.
+
+**Plaintext outside the database.** No file-level check exists. No device or
+JVM test scans the database file, the blob files or the vault directory for
+search text. The nearest checks are these, and neither proves the criterion:
+- `SearchRepositoryTest.dataContains` scans `<table>_data` blobs through the
+  SQLCipher connection. It reads decrypted pages, not the file bytes.
+- `SearchIndexHostTest` byte oracles run on the unencrypted host SQLite.
+
+The device checks listed above (cascade-delete scan, latency) stay as they
+were, except latency, which is now measured.

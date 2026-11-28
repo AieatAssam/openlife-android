@@ -22,6 +22,7 @@ import java.io.InputStream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -212,9 +213,12 @@ class IntakeScreenFlowTest {
             .map { it.name }.toSet()
 
     private suspend fun awaitState(viewModel: IntakeViewModel, predicate: (IntakeUiState) -> Boolean) {
-        awaitCondition(describe = { "last intake state=${viewModel.state.value}" }) { predicate(viewModel.state.value) }
+        if (withTimeoutOrNull(WAIT_MS) { viewModel.state.first(predicate) } == null) {
+            throw AssertionError("condition not met within ${WAIT_MS}ms; last intake state=${viewModel.state.value}")
+        }
     }
 
+    // Used for file and database checks, which have no flow to observe; the loop is the only wait.
     private suspend fun awaitCondition(describe: () -> String = { "condition" }, check: () -> Boolean) {
         val deadline = System.currentTimeMillis() + WAIT_MS
         while (System.currentTimeMillis() < deadline) {

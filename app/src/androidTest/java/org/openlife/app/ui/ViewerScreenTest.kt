@@ -183,6 +183,7 @@ class ViewerScreenTest {
     private suspend fun awaitSource(access: VaultAccess.Ready, id: UUID, until: (Source) -> Boolean): Source =
         withTimeout(TIMEOUT_MS) {
             var source = access.viewRepository.findSource(id)!!
+            // Kept as a bounded poll: the source row is read by id through a suspend call, with no flow for one id.
             while (!until(source)) {
                 delay(POLL_MS)
                 source = access.viewRepository.findSource(id)!!
