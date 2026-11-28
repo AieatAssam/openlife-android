@@ -43,7 +43,7 @@ class SourceRowRemovalBoundaryTest {
         }
         val deletes = files
             .filter { Regex("DELETE FROM `?sources`?").containsMatchIn(it.readText()) }.map { it.name }.toSet()
-        // P1-18: SourceDao now names SourceRowRemoval.DELETE_SOURCE and TransitionSql.DELETE_STAGED instead of SQL text.
+        // P1-18: SourceDao names SourceRowRemoval.DELETE_SOURCE and TransitionSql.DELETE_STAGED.
         assertEquals(setOf("SourceRowRemoval.kt", "TransitionSql.kt"), deletes)
         val transitionSql = File(main, "storage/TransitionSql.kt").readText()
         assertEquals(1, Regex("DELETE FROM sources").findAll(transitionSql).count())
