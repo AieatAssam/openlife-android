@@ -165,3 +165,5 @@ notes: >
   V-14 is in scope (R17) but sequenced after P2-06 merges.
 
   2026-11-28 tablet (API 26) at 6bb8758: DatabasePragmaTest 2/2 passed; DeletionRepositoryTest 11/11 passed; ImportRepositoryTest 35/35 passed; KeystoreWrapperTest 9/9 passed; OcrDatabaseTest 9/9 passed; OcrRepositoryTest 19/19 passed; RecoveryRepositoryTest 22/22 passed; SourceDaoTest 1/1 passed; SourceViewRepositoryTest 4/4 passed; VaultBootstrapperTest 14/14 passed; VaultResetRepositoryTest 4/4 passed; VerifyAllTest 4/4 passed.
+
+  2026-11-28 review gap closure: DATABASE_MISSING explanation is a JVM test (854c6f7); the rendered screen is still an unrun device check. The eight compare-and-set statements have lost-race host tests (37b270b); the transition table, with the non-CAS items deleteById, SourceDao.update and the ignored deleteStaged counts at RecoveryRepository.kt:67 and :247, is in docs/verification/P1-18-vault-remediation.md. Status unchanged.

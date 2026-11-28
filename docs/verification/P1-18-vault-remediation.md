@@ -210,3 +210,49 @@ instruction: no emulator, no device). `planBootstrap` lost its unused
 | R-07 | No chunk allocation for zero-byte reads at a boundary; the OOM catch now covers only the bounded read and the stage encryption. | JVM `BoundedStreamReaderTest` ✔ |
 | R-09 | `VaultDirectoryWipe` removes a symlink without following it. The reset `isOccupied` check-then-act window is **accepted** (coordinator decision, review R-09): an import starting between the check and the wipe fails its save and the stage is gone with the wipe. | JVM `VaultDirectoryWipeTest` ✔ |
 
+
+## Transition table (2026-11-28, review gap closure)
+
+Every `sources` / `ocr_revisions` state write in production code, with the guard
+that makes it a compare-and-set and the host test that proves a lost race.
+Statements live in `vault/src/main/java/org/openlife/vault/storage/TransitionSql.kt`
+so the host tests run the production SQL text.
+
+| Statement (TransitionSql.kt) | Guard | Caller checks row count | Lost-race host test (TransitionCompareAndSetTest) | Outcome on a lost race |
+|---|---|---|---|---|
+| `TRANSITION_STATE` (:11) | `state = :from` | yes, `SourceDao.kt:110` (`== 1`) | `sourceStateTransitionFromAStaleSnapshotChangesNoRow` | caller reports the stale snapshot |
+| `UPDATE_STAGED_METADATA` (:14) | `state = 'STAGED'` | yes, `ImportRepository.kt:276` (`changed == 1`) | `stagedMetadataIsNotWrittenOntoARowThatLeftStaged` | no write |
+| `SET_USER_CONTENT_KIND` (:21) | `state = 'READY'` | yes, `SourceViewRepository.kt:127` (`== 1`) | `userContentKindIsNotWrittenOntoANonReadyRow` | no write |
+| `DELETE_STAGED` (:25) | `state = 'STAGED'` | `ImportRepository.kt:304` yes; `RecoveryRepository.kt:67` and `:247` **no** (see below) | `deleteStagedNeverRemovesARowThatLeftStaged` | row kept |
+| `COMPLETE_RUNNING` (:28) | `state = 'RUNNING'` | yes, `OcrRepository.kt:233` (`moved == 1`) | `completeRunningLosesRaceAfterAFailureAndKeepsTheFailure` | the failure is kept |
+| `FINISH_RUNNING` (:35) | `state = 'RUNNING'` | **no**: `OcrRepository.kt:426` discards the count, by design (a revision that already ended keeps its first outcome) | `finishRunningLosesRaceAfterCompletionAndKeepsTheReading` | the reading is kept |
+| `SET_REVIEW_STATE` (:39) | `state = 'READY'` | yes, `OcrRepository.kt:383` (`== 1`) | `reviewStateIsNotWrittenOntoARevisionThatIsNotReady` | no write |
+| `MARK_RUNNING_STALE` (:43) | `state = 'RUNNING'` | sweep; count reported, `RecoveryRepository.kt:49` and `:129` | `startupSweepOnlyMarksRunningRevisionsStale` | only RUNNING rows change |
+
+Non-compare-and-set writes, recorded as design decisions (not changed here):
+
+- `SourceDao.deleteById` (`SourceDao.kt:65-66`, SQL `SourceRowRemoval.DELETE_SOURCE`,
+  `SourceRowRemoval.kt:62`). Unconditional `DELETE ... WHERE id = :id`. Callers:
+  `RecoveryRepository.kt:95-98` (`database.sourceDao()::deleteById`) and
+  `DeletionRepository.kt:78` (`sourceDao::deleteById`). The only guard is
+  `SourceRowRemoval.kt:70`, `check(sourceState == DELETING)`, in the same transaction.
+  The delete's row count is not checked. Open question: should `deleteById` return
+  `Int` and the removal fail when it is not 1?
+- `SourceDao.update` (`@Update`, `SourceDao.kt:26-27`). Full-row write. Its only
+  callers are test fixtures; no production caller was found by search. Open question:
+  mark it test-only or remove it.
+- Ignored `deleteStaged` counts. `RecoveryRepository.kt:67` and `:247` discard the
+  return value and still increment `cleanedStaged` / `cleaned`. If the row left STAGED
+  concurrently, the count is wrong (the row is kept, but reported as cleaned). Open
+  question: count only when the return value is 1. Not fixed in this record.
+
+Proof for the CAS rows: each of the eight host tests was proven by mutation in an
+earlier commit (one guard removed at a time, the named test fails, the guard restored).
+
+- Gate fix (commit 0447d30): `SourceRowRemovalBoundaryTest.onlyTheRoutineAndStagedCleanupRemoveSourceRows` failed after the TransitionSql extraction. The allowlist now names `TransitionSql.kt` (one sources DELETE, guarded to STAGED) and `SourceDao.kt` references `TransitionSql.DELETE_STAGED`. Test 2/2 passes.
+
+### Gate, 2026-11-28 (review gap closure)
+
+Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
+Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
+`scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.
