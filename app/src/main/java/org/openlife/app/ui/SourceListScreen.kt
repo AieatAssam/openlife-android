@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -103,6 +104,7 @@ fun SourceListScreen(
                     // The content-slot overload keeps the label a plain Text; the
                     // icon/text overload hides it from semantics while animating.
                     OpenLifeExtendedFloatingActionButton(
+                        modifier = Modifier.widthIn(max = FAB_MAX_WIDTH),
                         onClick = onImportFromPhotoPicker,
                         // VISUAL_IDENTITY §7: the primary action is filled vermilion,
                         // not the tonal container M3 uses for FABs by default.
@@ -337,6 +339,9 @@ private fun ImportActionContent(gap: Dp) {
 }
 
 private val LIST_BOTTOM_PADDING_FOR_FAB = 96.dp
+
+/** At 200 % font the import label wraps inside this width instead of running past the screen edge. */
+private val FAB_MAX_WIDTH = 240.dp
 
 /**
  * A negative load shows the unavailable warning rather than an empty box
