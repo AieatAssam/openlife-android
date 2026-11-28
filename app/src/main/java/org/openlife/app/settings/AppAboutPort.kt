@@ -44,7 +44,7 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
      * certificates that signed this APK (no rotation history exists there).
      */
     private fun signingCertificateBytes(): List<ByteArray> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (signingPathFor(Build.VERSION.SDK_INT) == SigningPath.SIGNING_INFO) {
             val info = packageInfo(PackageManager.GET_SIGNING_CERTIFICATES)
             return info.signingInfo?.apkContentsSigners.orEmpty().map { it.toByteArray() }
         }
@@ -106,4 +106,5 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
 internal enum class SigningPath { SIGNING_INFO, LEGACY_SIGNATURES }
 
 /** API 28+ reads `signingInfo`; API 26-27 read the legacy `signatures` array. */
-internal fun signingPathFor(sdkInt: Int): SigningPath = TODO("P1-21 RED stub")
+internal fun signingPathFor(sdkInt: Int): SigningPath =
+    if (sdkInt >= Build.VERSION_CODES.P) SigningPath.SIGNING_INFO else SigningPath.LEGACY_SIGNATURES
