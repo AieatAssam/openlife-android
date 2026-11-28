@@ -154,4 +154,13 @@ notes: >
   saved-state viewer/OCR test). The reviewer's on-device checks (1)-(6) are
   listed, open, in docs/verification/P1-20-navigation-rebuild.md.
 
+  2026-11-28 (state-based waits, commit cac1d99): every observable-state sleep in
+  app and vault androidTest was replaced with a flow, lifecycle or monitor await;
+  the remaining sleeps are the test subject, frame pacing, Busy back-offs, or
+  polls with no flow, each with a comment. Compile of both androidTest trees
+  passes. Tablet (API 26, U8BBB20806201256), each of the 15 touched classes run
+  twice alone: counts match docs/verification/device-main-2026-11-28-b.md; the
+  only failure is the known opt-in AppLockFlowTest device-PIN assumption. Record:
+  docs/verification/P1-20-state-waits.md. Not run on the CI API 29 leg.
+
   2026-11-28 tablet (API 26) at 6bb8758: AdaptiveLayoutTest 5/5 passed; BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; EdgeToEdgeUiTest 0/1 passed; EdgeToEdgeUiTest 1 failed: contentClearsSystemBarsWithLargeInsets; InternalLinkTest 2/2 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; MultiWindowScrubTest 3/3 passed; NavigationBackTest 4/4 passed; RtlUiTest 1/1 passed; SavedStateTest 1/1 passed; ViewerByIdTest 3/3 passed; SecureWindowUiTest not present / zero cases.
