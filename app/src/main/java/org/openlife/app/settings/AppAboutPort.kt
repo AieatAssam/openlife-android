@@ -101,3 +101,9 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
         app.resources.openRawResource(resource).bufferedReader().use { it.readText() }
     }
 }
+
+/** The signing-data source for the installed APK, chosen by API level (P1-21-R3). */
+internal enum class SigningPath { SIGNING_INFO, LEGACY_SIGNATURES }
+
+/** API 28+ reads `signingInfo`; API 26-27 read the legacy `signatures` array. */
+internal fun signingPathFor(sdkInt: Int): SigningPath = TODO("P1-21 RED stub")
