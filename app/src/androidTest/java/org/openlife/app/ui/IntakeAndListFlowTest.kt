@@ -16,6 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -29,6 +30,7 @@ import org.openlife.app.MainActivity
 import org.openlife.app.OpenLifeApp
 import org.openlife.app.VaultAccess
 import org.openlife.app.intake.IntakeActivity
+import org.openlife.app.intake.awaitIntakeStatus
 import org.openlife.app.intake.currentStatusForTest
 import org.openlife.app.intake.TestHostileContentProvider
 import org.openlife.app.test.requestOpenSource
@@ -321,15 +323,9 @@ class IntakeAndListFlowTest {
             ActivityScenario.launch<IntakeActivity>(intent).use { scenario ->
                 assertTrue(statusOf(scenario).startsWith("Preparing"))
                 scenario.recreate()
-                val deadline = System.currentTimeMillis() + CRYPTO_WAIT_MS
-                var status = statusOf(scenario)
-                while (System.currentTimeMillis() < deadline &&
-                    !status.startsWith("Prepared") && status != "Cancelled"
-                ) {
-                    // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
-                    Thread.sleep(POLL_MS)
-                    status = statusOf(scenario)
-                }
+                val status = scenario.awaitIntakeStatus(CRYPTO_WAIT_MS) {
+                    it.startsWith("Prepared") || it == "Cancelled"
+                } ?: statusOf(scenario)
                 assertTrue("rotation during Preparing stranded the import; last=$status",
                     status.startsWith("Prepared") || status == "Cancelled")
                 if (status.startsWith("Prepared")) {
@@ -355,6 +351,8 @@ class IntakeAndListFlowTest {
                 "image/jpeg",
                 IntakeKind.SHARE,
             )
+            // The stalled import must be inside the provider's getType before the second import starts. The
+            // hostile provider (app/src/debug) exposes no entry signal, so this bounded pause stays.
             kotlinx.coroutines.delay(1_000)
 
             val other = IntakeViewModel(application, SavedStateHandle())
@@ -392,15 +390,9 @@ class IntakeAndListFlowTest {
                 assertTrue(device.wait(Until.hasObject(By.text("I understand")), CRYPTO_WAIT_MS))
                 scenario.recreate()
                 device.wait(Until.findObject(By.text("I understand")), CRYPTO_WAIT_MS)!!.click()
-                val deadline = System.currentTimeMillis() + CRYPTO_WAIT_MS
-                var status = statusOf(scenario)
-                while (System.currentTimeMillis() < deadline && !status.startsWith("Prepared") &&
-                    !status.startsWith("Not imported")
-                ) {
-                    // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
-                    Thread.sleep(POLL_MS)
-                    status = statusOf(scenario)
-                }
+                val status = scenario.awaitIntakeStatus(CRYPTO_WAIT_MS) {
+                    it.startsWith("Prepared") || it.startsWith("Not imported")
+                } ?: statusOf(scenario)
                 assertTrue("a share that was never started must still import; last=$status",
                     status.startsWith("Prepared"))
                 scenario.onActivity { it.cancelForTest() }
@@ -556,12 +548,7 @@ class IntakeAndListFlowTest {
     private fun stageFileFor(id: java.util.UUID) = VaultPaths(application).stageFile(id)
 
     private fun awaitStatusPrefix(scenario: ActivityScenario<IntakeActivity>, prefix: String) {
-        val deadline = System.currentTimeMillis() + CRYPTO_WAIT_MS
-        while (System.currentTimeMillis() < deadline) {
-            if (statusOf(scenario).startsWith(prefix)) return
-            // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
-            Thread.sleep(POLL_MS)
-        }
+        if (scenario.awaitIntakeStatus(CRYPTO_WAIT_MS) { it.startsWith(prefix) } != null) return
         throw AssertionError("status never reached $prefix; last=${statusOf(scenario)}")
     }
 
@@ -621,7 +608,8 @@ class IntakeAndListFlowTest {
         while (System.currentTimeMillis() < deadline) {
             if (scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED) return
             if (statusOf(scenario) == "Cancelled") return
-            // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
+            // Kept as a bounded poll: the activity may finish (DESTROYED) before the status is read, and
+            // onActivity cannot run on a destroyed scenario, so the state flow cannot be attached here.
             Thread.sleep(POLL_MS)
         }
         throw AssertionError("import was not cancelled; last=${statusOf(scenario)}")
@@ -643,46 +631,30 @@ class IntakeAndListFlowTest {
         timeoutMs: Long = CRYPTO_WAIT_MS,
     ): IntakeUiState.Preview {
         viewModel.startImport(ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
-        var retriedBusy = false
-        val deadline = System.currentTimeMillis() + timeoutMs
-        var last: IntakeUiState = viewModel.state.value
-        while (System.currentTimeMillis() < deadline) {
-            last = viewModel.state.value
-            when (last) {
-                is IntakeUiState.Preview -> return last
-                is IntakeUiState.Busy -> if (!retriedBusy) {
-                    retriedBusy = true
-                    kotlinx.coroutines.delay(BUSY_RETRY_DELAY_MS)
-                    viewModel.startImport(ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
-                } else {
-                    kotlinx.coroutines.delay(POLL_MS)
-                }
-                is IntakeUiState.Failed,
-                is IntakeUiState.Rejected,
-                is IntakeUiState.Cancelled,
-                is IntakeUiState.VaultUnavailable,
-                is IntakeUiState.Saved,
-                is IntakeUiState.Duplicate,
-                is IntakeUiState.Saving,
-                -> throw AssertionError("import did not reach Preview; last state=$last")
-                else -> kotlinx.coroutines.delay(POLL_MS)
+        // Waits on the state flow for the first settled state (anything but Preparing). A Busy result is
+        // retried once after a back-off: the lock is held by a read left over from another test.
+        val settled = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            var last = viewModel.state.first { it !is IntakeUiState.Preparing }
+            if (last is IntakeUiState.Busy) {
+                kotlinx.coroutines.delay(BUSY_RETRY_DELAY_MS)
+                viewModel.startImport(ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
+                last = viewModel.state.first { it !is IntakeUiState.Preparing && it !is IntakeUiState.Busy }
             }
+            last
         }
-        throw AssertionError("preview not reached within ${timeoutMs}ms; last state=$last")
+        return when (settled) {
+            is IntakeUiState.Preview -> settled
+            null -> throw AssertionError("preview not reached within ${timeoutMs}ms; last state=${viewModel.state.value}")
+            else -> throw AssertionError("import did not reach Preview; last state=$settled")
+        }
     }
 
     private suspend fun awaitState(
         viewModel: IntakeViewModel,
         timeoutMs: Long = CRYPTO_WAIT_MS,
         predicate: (IntakeUiState) -> Boolean,
-    ): IntakeUiState {
-        var last: IntakeUiState = viewModel.state.value
-        awaitCondition(timeoutMs, { "last intake state=$last" }) {
-            last = viewModel.state.value
-            predicate(last)
-        }
-        return last
-    }
+    ): IntakeUiState = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { viewModel.state.first(predicate) }
+        ?: throw AssertionError("condition not met within ${timeoutMs}ms; last intake state=${viewModel.state.value}")
 
     private suspend fun awaitState(
         viewModel: SourceListViewModel,
@@ -717,6 +689,7 @@ class IntakeAndListFlowTest {
         check: () -> Boolean,
     ) {
         val deadline = System.currentTimeMillis() + timeoutMs
+        // Generic poll for file, database and stream checks, which expose no single flow to await.
         while (System.currentTimeMillis() < deadline) {
             if (check()) return
             kotlinx.coroutines.delay(POLL_MS)

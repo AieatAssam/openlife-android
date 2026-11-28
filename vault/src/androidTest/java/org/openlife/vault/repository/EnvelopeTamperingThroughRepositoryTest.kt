@@ -161,6 +161,7 @@ class EnvelopeTamperingThroughRepositoryTest {
         entered.await()
 
         val read = async { viewRepository.loadReadyBytes(sourceId) }
+        // Negative check: the read must still be pending after this window, so the pause is the subject.
         kotlinx.coroutines.delay(50)
         assertTrue("viewer read must wait for an in-flight deletion/mutation", !read.isCompleted)
 
@@ -181,6 +182,7 @@ class EnvelopeTamperingThroughRepositoryTest {
         readerIn.await()
 
         val delete = async(kotlinx.coroutines.Dispatchers.Default) { deletion.deleteSource(sourceId) }
+        // Negative check: the deletion must still be blocked after this window, so the pause is the subject.
         kotlinx.coroutines.delay(200)
         assertTrue("deletion must not overlap an in-flight plaintext read", !delete.isCompleted)
         assertTrue("the blob is still there while the read holds its lease", paths.blobFile(sourceId).exists())

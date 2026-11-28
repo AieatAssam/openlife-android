@@ -202,17 +202,9 @@ class IntakeActivityTest {
         timeoutMs: Long = 30_000,
     ) {
         // Generous: first-access vault bootstrap (Keystore + SQLCipher) can
-        // be slow on a loaded, single-core emulator.
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            var text: String? = null
-            scenario.onActivity { activity ->
-                text = activity.currentStatusForTest()
-            }
-            if (text?.contains(expected) == true) return
-            // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
-            Thread.sleep(100)
+        // be slow on a loaded, single-core device. Waits on the state flow, not a poll.
+        if (scenario.awaitIntakeStatus(timeoutMs) { it.contains(expected) } == null) {
+            throw AssertionError("status never contained '$expected'; last check did not match in time")
         }
-        throw AssertionError("status never contained '$expected'; last check did not match in time")
     }
 }

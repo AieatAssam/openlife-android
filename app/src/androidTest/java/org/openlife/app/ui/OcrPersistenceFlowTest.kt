@@ -12,7 +12,6 @@ import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -92,12 +91,7 @@ class OcrPersistenceFlowTest {
                 )
             }
             val settled = withTimeout(VIEW_TIMEOUT_MS) {
-                var value = second.state(sourceId).value
-                while (value is OcrUiState.Loading || value is OcrUiState.Idle) {
-                    delay(POLL_MS)
-                    value = second.state(sourceId).value
-                }
-                value
+                second.state(sourceId).first { it !is OcrUiState.Loading && it !is OcrUiState.Idle }
             }
             assertTrue("persisted outcome shown: $settled", settled is OcrUiState.Ready || settled is OcrUiState.Failed)
             composeRule.onNodeWithText("Extract text on this device").assertDoesNotExist()
@@ -165,15 +159,12 @@ class OcrPersistenceFlowTest {
 
             val state = withContext(Dispatchers.Main) { presenter.state(id) }
             val collector = launch(Dispatchers.Main) { state.collect {} }
-            withTimeout(VIEW_TIMEOUT_MS) { while (state.value is OcrUiState.Loading) delay(POLL_MS) }
+            withTimeout(VIEW_TIMEOUT_MS) { state.first { it !is OcrUiState.Loading } }
             val held = state.value
 
             ready.deletionRepository.deleteSource(id)
             sourceId = null
-            val forgotten = withTimeoutOrNull(VIEW_TIMEOUT_MS) {
-                while (state.value !is OcrUiState.Loading) delay(POLL_MS)
-                true
-            } ?: false
+            val forgotten = withTimeoutOrNull(VIEW_TIMEOUT_MS) { state.first { it is OcrUiState.Loading } } != null
             collector.cancel()
             assertTrue("OCR state for a deleted source was kept ($held -> ${state.value})", forgotten)
         } finally {
@@ -213,6 +204,5 @@ class OcrPersistenceFlowTest {
     private companion object {
         const val OCR_TIMEOUT_MS = 60_000L
         const val VIEW_TIMEOUT_MS = 15_000L
-        const val POLL_MS = 50L
     }
 }

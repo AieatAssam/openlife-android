@@ -9,7 +9,9 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -89,23 +91,13 @@ class DeletionRetryFlowTest {
         }
     }
 
-    private suspend fun awaitState(viewModel: IntakeViewModel, predicate: (IntakeUiState) -> Boolean): IntakeUiState {
-        var state = viewModel.state.value
-        awaitCondition {
-            state = viewModel.state.value
-            predicate(state)
-        }
-        return state
-    }
+    private suspend fun awaitState(viewModel: IntakeViewModel, predicate: (IntakeUiState) -> Boolean): IntakeUiState =
+        withTimeout(30_000) { viewModel.state.first(predicate) }
 
-    private suspend fun awaitState(viewModel: SourceListViewModel, predicate: (SourceListUiState) -> Boolean): SourceListUiState {
-        var state = viewModel.state.value
-        awaitCondition {
-            state = viewModel.state.value
-            predicate(state)
-        }
-        return state
-    }
+    private suspend fun awaitState(
+        viewModel: SourceListViewModel,
+        predicate: (SourceListUiState) -> Boolean,
+    ): SourceListUiState = withTimeout(30_000) { viewModel.state.first(predicate) }
 
     private suspend fun awaitListContaining(viewModel: SourceListViewModel, id: UUID) {
         awaitState(viewModel) { state ->
@@ -113,6 +105,7 @@ class DeletionRetryFlowTest {
         }
     }
 
+    // Used for a delete callback that writes a local variable: it has no flow, so the loop is the wait.
     private suspend fun awaitCondition(timeoutMs: Long = 30_000, check: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {

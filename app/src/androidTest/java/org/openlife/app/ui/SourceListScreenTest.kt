@@ -19,8 +19,10 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -94,6 +96,8 @@ class SourceListScreenTest {
             // bitmap only throws when its draw call is recorded again.
             darkTheme.value = !darkTheme.value
             composeRule.onRoot().captureToImage()
+            // Frame pacing (about one vsync) between forced redraws; the loop exits on the deletion
+            // callback, which exposes no flow, so there is no state to await here.
             delay(16)
         }
         repeat(FRAMES_AFTER) {
@@ -142,7 +146,8 @@ class SourceListScreenTest {
         val bytes = uniqueJpeg()
         val preview = previewRetryingBusy(intake, bytes)
         withContext(Dispatchers.Main) { intake.confirmSave() }
-        awaitIntake(intake) { it as? IntakeUiState.Saved }
+        withTimeoutOrNull(AWAIT_MS) { intake.state.first { it is IntakeUiState.Saved } }
+            ?: throw AssertionError("save not reached; last=${intake.state.value}")
         return preview.sourceId
     }
 
@@ -156,22 +161,14 @@ class SourceListScreenTest {
             withContext(Dispatchers.Main) {
                 intake.startImport(ByteArrayInputStream(bytes), "image/jpeg", IntakeKind.SHARE)
             }
-            val settled = awaitIntake(intake) { state ->
-                state.takeIf { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
-            }
+            // Busy is a lock held by a read left over from an earlier test; back off, then retry.
+            val settled = withTimeoutOrNull(AWAIT_MS) {
+                intake.state.first { it is IntakeUiState.Preview || it is IntakeUiState.Busy }
+            } ?: throw AssertionError("intake state not reached; last=${intake.state.value}")
             if (settled is IntakeUiState.Preview) return settled
             delay(BUSY_RETRY_DELAY_MS)
         }
         throw AssertionError("import stayed Busy after $BUSY_RETRIES attempts")
-    }
-
-    private suspend fun <T : Any> awaitIntake(intake: IntakeViewModel, pick: (IntakeUiState) -> T?): T {
-        val deadline = System.currentTimeMillis() + 60_000
-        while (System.currentTimeMillis() < deadline) {
-            pick(intake.state.value)?.let { return it }
-            delay(50)
-        }
-        throw AssertionError("intake state not reached; last=${intake.state.value}")
     }
 
     private fun uniqueJpeg(): ByteArray {
@@ -187,5 +184,6 @@ class SourceListScreenTest {
         const val FRAMES_AFTER = 5
         const val BUSY_RETRIES = 5
         const val BUSY_RETRY_DELAY_MS = 500L
+        const val AWAIT_MS = 60_000L
     }
 }

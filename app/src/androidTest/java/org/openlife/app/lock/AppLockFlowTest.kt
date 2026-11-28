@@ -27,6 +27,7 @@ import org.openlife.app.MainActivity
 import org.openlife.app.OpenLifeApp
 import org.openlife.app.VaultAccess
 import org.openlife.app.intake.IntakeActivity
+import org.openlife.app.intake.awaitIntakeStatus
 import org.openlife.app.intake.currentStatusForTest
 import org.openlife.app.intake.TestHostileContentProvider
 import org.openlife.app.test.StrictModeRule
@@ -114,7 +115,10 @@ class AppLockFlowTest {
 
             authenticator.complete(AuthOutcome.Succeeded)
 
-            awaitTrue("share did not continue to preview") { statusOf(scenario).startsWith("Prepared") }
+            assertTrue(
+                "share did not continue to preview",
+                scenario.awaitIntakeStatus(WAIT_MS) { it.startsWith("Prepared") } != null,
+            )
             assertEquals(1, TestHostileContentProvider.openCountForTest)
             scenario.onActivity { it.cancelForTest() }
             awaitTrue("import not cancelled") {
@@ -251,10 +255,11 @@ class AppLockFlowTest {
                 device.waitForIdle()
                 shell("input text $pin")
                 device.pressEnter()
-                awaitTrue("the share did not reach Preview after the credential unlock") {
+                assertTrue(
+                    "the share did not reach Preview after the credential unlock",
                     scenario.state != androidx.lifecycle.Lifecycle.State.DESTROYED &&
-                        statusOf(scenario).startsWith("Prepared")
-                }
+                        scenario.awaitIntakeStatus(WAIT_MS) { it.startsWith("Prepared") } != null,
+                )
                 scenario.onActivity { it.cancelForTest() }
             }
         } finally {
@@ -313,7 +318,8 @@ class AppLockFlowTest {
         val deadline = System.currentTimeMillis() + WAIT_MS
         while (!condition()) {
             if (System.currentTimeMillis() > deadline) throw AssertionError(message)
-            // P1-20-R8: bounded poll; this state has no flow or callback the test can await.
+            // Bounded poll for the process stop/start flag and the lifecycle, which expose no flow to
+            // await. The intake status reads above and below use the activity's state flow instead.
             Thread.sleep(POLL_MS)
         }
     }
