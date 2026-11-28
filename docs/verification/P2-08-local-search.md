@@ -553,3 +553,76 @@ search text. The nearest checks are these, and neither proves the criterion:
 
 The device checks listed above (cascade-delete scan, latency) stay as they
 were, except latency, which is now measured.
+
+## 2026-11-28: file-level plaintext scan on the physical tablet
+
+**Scope.** The acceptance criterion "no plaintext outside the database" had no
+file-level check. `SearchPlaintextOnDiskTest` (vault androidTest, default suite)
+writes OCR spans and a correction through `SearchRows` into an encrypted vault,
+runs one search per marker and one prefix search, then closes the database.
+Three markers are 16 ASCII lowercase letters from `java.util.Random(208)`. No
+document text is used. Each file's bytes are searched for each marker in UTF-8,
+UTF-16LE and UTF-16BE. A failure names only the relative path and the encoding.
+
+**Device.** Huawei AGS2-W09, Android 8.0.0, `ro.build.version.sdk=26`, adb
+serial `U8BBB20806201256`. The owner's pre-run and post-run screen settings were
+applied. No emulator was used.
+
+**Commit.** The test file is added in the commit that carries this section,
+on `plan/P2-08-plaintext-scan`, base `2420abc`. Nothing was pushed.
+
+**Runs.** Each run is
+`./gradlew :vault:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=<fqcn>`.
+Results are from `vault/build/outputs/androidTest-results/connected/debug/`.
+- Run 1, before the sidecar revision below: `tests=2 failures=0`. Superseded
+  by runs 2 and 3, which use the final code.
+- Run 2 (final code, 14:35:46 UTC): `SearchPlaintextOnDiskTest tests=2
+  failures=0 errors=0 skipped=0`.
+- Run 3 (final code, 14:36:17 UTC): `SearchPlaintextOnDiskTest tests=2
+  failures=0 errors=0 skipped=0`.
+- Mutation run (14:36:56 UTC, see below): `tests=2 failures=1`, which is the
+  intended failure.
+- `SearchRepositoryTest` alone (14:38:00 UTC): `tests=9 failures=0 errors=0
+  skipped=0`, all nine names as before.
+
+**What the scan covered.** Logcat tag `P208Plaintext` (counts and directory
+names only):
+- `journal_mode=wal`.
+- Sidecars before close: the database file, `-wal` and `-shm` (no `-journal`).
+  The live sidecars are scanned before close. SQLite removes `-wal` and `-shm`
+  on the last clean close, so the post-close walk does not see them.
+- Roots: `data`, `external-cache`, `external-files` (all non-null). Post-close
+  walk: `scanned files=1`, which is the database file, the only regular file
+  reachable. The `databases`, `cache`, `no_backup` and `code_cache` directories
+  existed; `files` and `shared_prefs` did not.
+- The database file was reached (asserted). No occurrence of any marker in
+  any encoding.
+
+**Sanity leg.** `theScannerFindsAMarkerPlantedInTheCacheDirectory` writes one
+marker to a file in `cacheDir`, in all three encodings, and asserts the scanner
+reports UTF-8, UTF-16LE and UTF-16BE. It passed in every run, and the file is
+deleted.
+
+**Mutation P2-08-M1 (RED).** One temporary line, placed after the database
+close and before the walk, wrote a searched marker into a plain file in `files/`:
+`File(context.filesDir, "p208-mutation.txt").writeText(first)`. The result was:
+`AssertionError: plaintext search text found in: data/files/p208-mutation.txt (UTF-8)`
+at `SearchPlaintextOnDiskTest.kt:108` (the line of the assertion while the
+mutation line was present). The mutation line was then removed. `run-as` with
+the app package failed because no `org.openlife` package is installed, so the
+planted file was not removed by hand. `pm list packages` on the tablet
+afterwards showed no vault test package (`grep -i -E 'vault|test'` lists only an
+unrelated package), so the planted file no longer exists on the device.
+
+**Gaps.**
+- Fact text is not in the marker set. The `fact` helper is private to
+  `SearchRepositoryTest`, and `SearchRows` does not expose it.
+- The test writes no artefacts directory. The production vault layout
+  (`no_backup/vault/artefacts`) is reached but has no files in this test.
+- A sidecar that exists only before a crash (after a power loss with an
+  unflushed WAL) is not reproduced; the test scans the live sidecars before a
+  clean close only.
+
+**Gate (final tree, after the mutation was reverted).**
+`./gradlew detekt lint :vault:test :vault:compileDebugAndroidTestKotlin`:
+`BUILD SUCCESSFUL in 2m 37s`, exit 0. `scripts/plan-check.sh`: `steps=83 errors=0`.
