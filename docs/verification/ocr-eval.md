@@ -239,3 +239,7 @@ no cause to report for an absent Tesseract result.
 - The gate's `timeouts` check (limit 0) is not yet owner-reviewed, as the
   ADR-0003 notes say.
 - No ADR-0003 addendum and no P2-05 change were made in this run.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrEvaluationTest 0/1 pass; evaluateRegisteredEnginesOverTheFixtureSet FAILED (empty failure element (opt-in not set)).

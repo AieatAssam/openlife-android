@@ -30,13 +30,7 @@ interface SourceDao {
      * Records the validated metadata of a STAGED row (design §11 "Prepare");
      * returns 0 when the row is no longer STAGED, and then nothing is written.
      */
-    @Query(
-        """
-        UPDATE sources SET mimeType = :mimeType, byteCount = :byteCount, sha256 = :sha256, width = :width,
-            height = :height, orientation = :orientation, artefactVersion = :artefactVersion
-        WHERE id = :id AND state = 'STAGED'
-        """,
-    )
+    @Query(TransitionSql.UPDATE_STAGED_METADATA)
     @Suppress("LongParameterList") // one column per validated field
     suspend fun updateStagedMetadata(
         id: String,
@@ -50,7 +44,7 @@ interface SourceDao {
     ): Int
 
     /** Compare-and-set state change; returns the number of rows changed (0 or 1). */
-    @Query("UPDATE sources SET state = :to WHERE id = :id AND state = :from")
+    @Query(TransitionSql.TRANSITION_STATE)
     suspend fun transitionState(id: String, from: String, to: String): Int
 
     /**
@@ -58,7 +52,7 @@ interface SourceDao {
      * (actor USER). Compare-and-set on READY: a row that is not saved, or no
      * longer exists, is not labelled. Never touches `assessmentState`.
      */
-    @Query("UPDATE sources SET userContentKind = :kind, userContentKindAt = :at WHERE id = :id AND state = 'READY'")
+    @Query(TransitionSql.SET_USER_CONTENT_KIND)
     suspend fun setUserContentKind(id: String, kind: String?, at: Long): Int
 
     @Query("SELECT * FROM sources WHERE id = :id")
@@ -72,7 +66,7 @@ interface SourceDao {
     suspend fun deleteById(id: String)
 
     /** Removes a row only while it is STAGED; returns 0 for any other state (P1-18 review R-06). */
-    @Query("DELETE FROM sources WHERE id = :id AND state = 'STAGED'")
+    @Query(TransitionSql.DELETE_STAGED)
     suspend fun deleteStaged(id: String): Int
 
     @Query("SELECT * FROM sources")

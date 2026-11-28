@@ -56,6 +56,7 @@ evidence: >
   scripts/plan-check.sh -> steps=83 errors=0; bash scripts/tests/run.sh -> 51
   passed, 0 failed.
 notes: >
+  FactsImageEval records the gate and does not assert it (docs/verification/P3-06-facts-eval.md 64-65).
   Synthetic only. Text part: eval/facts/v1/text.tsv (200 rows, expectations
   written from ADR-0008 and amendments, never from extractor output). Image
   part (P3-06-R1): eval/facts/v1/image-cases.tsv and images/ (30 PNG, truth JSON,
@@ -153,3 +154,4 @@ notes: >
     only while it ran and restored it to 0.
 
   2026-11-28 tablet (API 26) at 6bb8758: FactsImageEval 0/1 passed; FactsImageEval 1 failed: measureBothEnginesOverTheFactsImages (opt-in not set).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsImageEval 0/1 pass; measureBothEnginesOverTheFactsImages FAILED (empty failure element (opt-in not set)).

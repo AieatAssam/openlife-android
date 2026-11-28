@@ -1,7 +1,7 @@
 id: P3-04
 title: Extraction pipeline from OCR revisions with evidence links and staleness
 phase: P3
-status: review
+status: done
 started: 2026-11-27
 depends_on: [P3-02, P3-03]
 estimate: M

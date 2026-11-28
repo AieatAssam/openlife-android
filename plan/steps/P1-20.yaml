@@ -87,7 +87,7 @@ tdd:
     - name: app androidTest AdaptiveLayoutTest.expandedBackClearsSelectionBeforeLeaving
     - name: app androidTest MultiWindowScrubTest.backgroundingClearsContentButKeepsTheDestination
       asserts: "While stopped: no decoded bitmap, no OCR text held; after return and unlock: same destination and source id, content reloaded."
-    - name: app androidTest SavedStateTest.savedBundleHoldsNoContent
+    - name: app androidTest SearchQuerySavedStateTest.savedBundleHoldsNoContent
       asserts: "Process-death simulation: the saved state bundle contains UUIDs and numbers only; no span text, no bytes."
     - name: app test ManifestBoundaryTest.internalLinkEntryIsNotExported
     - name: app androidTest InternalLinkTest.openExistingGoesThroughTheInternalEntryWithNonce
@@ -164,3 +164,21 @@ notes: >
   docs/verification/P1-20-state-waits.md. Not run on the CI API 29 leg.
 
   2026-11-28 tablet (API 26) at 6bb8758: AdaptiveLayoutTest 5/5 passed; BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; EdgeToEdgeUiTest 0/1 passed; EdgeToEdgeUiTest 1 failed: contentClearsSystemBarsWithLargeInsets; InternalLinkTest 2/2 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; MultiWindowScrubTest 3/3 passed; NavigationBackTest 4/4 passed; RtlUiTest 1/1 passed; SavedStateTest 1/1 passed; ViewerByIdTest 3/3 passed; SecureWindowUiTest not present / zero cases.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AdaptiveLayoutTest 5/5 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): CoreFlowUxTest 12/12 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EdgeToEdgeUiTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeActivityTest 8/8 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeAndListFlowTest 19/19 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): InternalLinkTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): MultiWindowScrubTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): NavigationBackTest 4/4 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RtlUiTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SavedStateTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowUiTest 0 testcases executed on API 26 (not in the XML; SdkSuppress minSdk Q).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerByIdTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenC1Test 10/10 PASS.

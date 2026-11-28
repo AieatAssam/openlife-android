@@ -1,7 +1,7 @@
 id: P1-19
 title: "App audit remediation (security, lifecycle, brand, accessibility)"
 phase: P1
-status: todo
+status: review
 depends_on: [P0-09, P1-02, P1-13, P1-16, P1-17, P2-01]
 estimate: L
 owner: agent
@@ -107,7 +107,7 @@ tdd:
       asserts: "A-07 confirm/refute: recreate without a result, background past timeout, foreground -> lock screen shown."
     - name: app androidTest AppLockFlowTest.deviceCredentialUnlockOnApi29KeepsThePendingShare
       asserts: "A-12 confirm/refute; runs on CI API 29 (assume-skip elsewhere with the reason in the output)."
-    - name: app androidTest ContentTextFieldTest.correctionFieldOffersNoCopyOrCut
+    - name: app androidTest ContentTextFieldTest.correctionFieldOffersPasteButNoCopyOrCutAndNeverWritesTheClipboard
       asserts: "Long-press selection toolbar has no Copy/Cut item; clipboard unchanged (read via test-only ClipboardManager in the test process only)."
     - name: app androidTest ContentTextFieldTest.correctionFieldDisablesAutocorrectAndPersonalisedLearning
       asserts: "EditorInfo captured via the test IME hook has IME_FLAG_NO_PERSONALIZED_LEARNING (or the recorded gap)."
@@ -194,3 +194,15 @@ notes: >
   2026-11-28 review gaps (branch plan/review-gaps-p305-p206, status unchanged):
   2a Trip longer than max(timeout, 60 s) locks on return when endExternalActivity runs after the return: new AppLockStateTest.aTripLongerThanGraceLocksOnReturnWhenTheResultArrivesAfterTheReturn. Mutation (allowance Long.MAX_VALUE) FAILED at AppLockStateTest.kt:114, reverted; unmutated 12/12 pass. No production change. Commit 3b87919.
   2b deleteDialogMatchesGolden: no delete-dialog goldens are committed under any profile, so the test is always skipped (never passed), including on the tablet profile api26-AGS2-W09-320dpi. Diff metric: per-channel difference > 3 counted, fails above 0.5% of pixels, exact dimensions. Goldens not regenerated. Details in docs/verification/P1-19-app-audit-remediation.md.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AccessibilitySemanticsTest 12/12 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AutofillExclusionTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ButtonShapeTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ContentTextFieldTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ImportRepositoryTest 35/35 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeScreenFlowTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): MultiWindowScrubTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): NavigationBackTest 4/4 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrPersistenceFlowTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SettingsRotationTest 1/1 PASS.

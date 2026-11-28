@@ -160,3 +160,9 @@ What the transcript shows:
   on API 29 is an owner/physical-device action.
 - **Rotation during an open prompt:** after rotation the callback may be lost,
   and the user taps Unlock again. This fails closed; it is not tested.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+
+- Device run C, 2026-11-28 (2f8e4ee; sweep 6bb8758 also): AppLockFlowTest.lockedMainActivityComposesNoContentAndNoBytesAreLoaded PASS.

@@ -55,23 +55,23 @@ means the only proof is an instrumented test that compiles but has not run.
 
 | Finding | Req | Outcome | Proof |
 |---|---|---|---|
-| V-01 transient Keystore → CORRUPT | R1 | fixed (classifier, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `KeystoreFailuresTest` (4) ✔; device `KeystoreWrapperTest.nonAeadCipherFailureIsTransientNotAuthentication`, `SourceViewRepositoryTest.keystoreHiccupAtDoFinalLeavesRowReady` |
-| V-01 bootstrap KEY_UNWRAP_FAILED | R2 | fixed (JVM); device implemented; unverified (gap — pending physical-device run) | JVM `KeystoreFailuresTest.platformKeyStoreExceptionAnywhereInTheChainIsTemporary`, `BootstrapPlanTest.aFailedTagOnTheKeyFileIsNotRetryable` ✔; device `VaultBootstrapperTest.androidKeyStoreExceptionAtUnwrapIsRetryable`, `…platformKeyStoreExceptionInTheCauseChainIsRetryable`, `…failedTagWithAKeystoreCauseAtUnwrapIsNotRetryable` |
-| V-01 no way back from CORRUPT | R3 | implemented; unverified (gap — pending physical-device run) | device `VerifyAllTest.corruptRowThatNowAuthenticatesIsRestoredToReady`, `…WithTransientCheckStaysCorruptAndUnchanged` |
-| V-02 lost DB → blobs deleted | R4 | fixed (plan, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `BootstrapPlanTest` (8) ✔; device `VaultBootstrapperTest.missingDatabaseWithKeyAndArtefactsIsDatabaseMissingAndDeletesNothing`, `…savedOriginalsWithoutKeyOrDatabaseAreDatabaseMissingAndKept`, `…zeroByteDatabaseNextToSavedOriginalsIsDatabaseMissing`, `RecoveryRepositoryTest.emptyDatabaseNextToSavedOriginalsDeletesNothingAndReportsIt` |
-| V-03 slot released on kept stage | R5 | fixed (rule, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `ImportSlotTest` (4) ✔; device `ImportRepositoryTest.failedSaveThatKeepsTheStageKeepsTheSlot`, `RecoveryRepositoryTest.cleanAbandonedStagesSkipsAStageWhoseSaveFailedTransiently` |
-| V-04 provider read under lease | R6 | fixed (`tryMutation`, JVM); read-outside-lease implemented; unverified (gap — pending physical-device run) | JVM `MutationQueueTest.tryMutationReturnsBusyImmediatelyWhenReadersAreActive` ✔; device `ImportRepositoryTest.slowProviderReadDoesNotBlockViewerReadsOrDeletion` |
+| V-01 transient Keystore → CORRUPT | R1 | fixed (classifier, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `KeystoreFailuresTest` (4) ✔; device `KeystoreWrapperTest.nonAeadCipherFailureIsTransientNotAuthentication`, `SourceViewRepositoryTest.keystoreHiccupAtDoFinalLeavesRowReady` Device run C, 2026-11-28 (2f8e4ee): KeystoreWrapperTest.nonAeadCipherFailureIsTransientNotAuthentication PASS; SourceViewRepositoryTest.keystoreHiccupAtDoFinalLeavesRowReady PASS. |
+| V-01 bootstrap KEY_UNWRAP_FAILED | R2 | fixed (JVM); device implemented; unverified (gap — pending physical-device run) | JVM `KeystoreFailuresTest.platformKeyStoreExceptionAnywhereInTheChainIsTemporary`, `BootstrapPlanTest.aFailedTagOnTheKeyFileIsNotRetryable` ✔; device `VaultBootstrapperTest.androidKeyStoreExceptionAtUnwrapIsRetryable`, `…platformKeyStoreExceptionInTheCauseChainIsRetryable`, `…failedTagWithAKeystoreCauseAtUnwrapIsNotRetryable` Device run C, 2026-11-28 (2f8e4ee): VaultBootstrapperTest.androidKeyStoreExceptionAtUnwrapIsRetryable PASS. |
+| V-01 no way back from CORRUPT | R3 | implemented; unverified (gap — pending physical-device run) | device `VerifyAllTest.corruptRowThatNowAuthenticatesIsRestoredToReady`, `…WithTransientCheckStaysCorruptAndUnchanged` Device run C, 2026-11-28 (2f8e4ee): VerifyAllTest.corruptRowThatNowAuthenticatesIsRestoredToReady PASS. |
+| V-02 lost DB → blobs deleted | R4 | fixed (plan, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `BootstrapPlanTest` (8) ✔; device `VaultBootstrapperTest.missingDatabaseWithKeyAndArtefactsIsDatabaseMissingAndDeletesNothing`, `…savedOriginalsWithoutKeyOrDatabaseAreDatabaseMissingAndKept`, `…zeroByteDatabaseNextToSavedOriginalsIsDatabaseMissing`, `RecoveryRepositoryTest.emptyDatabaseNextToSavedOriginalsDeletesNothingAndReportsIt` Device run C, 2026-11-28 (2f8e4ee): VaultBootstrapperTest.missingDatabaseWithKeyAndArtefactsIsDatabaseMissingAndDeletesNothing PASS; RecoveryRepositoryTest.emptyDatabaseNextToSavedOriginalsDeletesNothingAndReportsIt PASS. |
+| V-03 slot released on kept stage | R5 | fixed (rule, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `ImportSlotTest` (4) ✔; device `ImportRepositoryTest.failedSaveThatKeepsTheStageKeepsTheSlot`, `RecoveryRepositoryTest.cleanAbandonedStagesSkipsAStageWhoseSaveFailedTransiently` Device run C, 2026-11-28 (2f8e4ee): ImportRepositoryTest.failedSaveThatKeepsTheStageKeepsTheSlot PASS; RecoveryRepositoryTest.cleanAbandonedStagesSkipsAStageWhoseSaveFailedTransiently PASS. |
+| V-04 provider read under lease | R6 | fixed (`tryMutation`, JVM); read-outside-lease implemented; unverified (gap — pending physical-device run) | JVM `MutationQueueTest.tryMutationReturnsBusyImmediatelyWhenReadersAreActive` ✔; device `ImportRepositoryTest.slowProviderReadDoesNotBlockViewerReadsOrDeletion` Device run C, 2026-11-28 (2f8e4ee): ImportRepositoryTest.slowProviderReadDoesNotBlockViewerReadsOrDeletion PASS. |
 | V-06 forSource AAD unpinned | R7 | fixed | JVM `GoldenEnvelopeFixtureTest.forSourceAadArtefactAndWrappedDekMatchCheckedInBytes` ✔ + recorded mutation |
-| V-07 OCR transient → SOURCE_CORRUPT | R8 | fixed (mapping, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `OcrCaptureFailureTest` (2) ✔; device `OcrRepositoryTest.transientAuthenticationFailureIsRetryableNotSourceCorrupt` |
-| V-08 cancellation swallowed | R9 | fixed for save (JVM, mutation-proven); delete implemented; unverified (gap — pending physical-device run) | JVM `SaveCommitTest` (2) ✔; device `ImportRepositoryTest.cancellationAfterReadyCommitPropagatesAndRowIsReady`, `DeletionRepositoryTest.cancellationIsNotSwallowedByGenericCatch` (both now throw from the DAO seam, review R-02) |
-| V-09 torn key file | R10 | fixed (JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `VaultKeyFileTest` (2), `BootstrapPlanTest.tornKeyWithNothingAtStakeIsAFreshInstall` ✔; device `VaultBootstrapperTest.tornKeyFileWithNoDatabaseAndNoArtefactsIsFreshInstall` |
-| V-10 stray file blocks reset | R11 | fixed (wipe, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `VaultDirectoryWipeTest` (3, incl. symlink) ✔; device `VaultResetRepositoryTest.strayNonUuidFileAndJournalDoNotBlockReset` |
-| V-11 triggers only on create | R12 | implemented; unverified (gap — pending physical-device run) | device `OcrDatabaseTest.readyInvariantTriggersExistAfterMigratingToCurrentVersion`; its mutation also needs the device |
-| V-12 hard-coded file ops in recovery | R15 | implemented; unverified (gap — pending physical-device run) | device `RecoveryRepositoryTest.injectedFileOpsFaultReachesRecovery` |
+| V-07 OCR transient → SOURCE_CORRUPT | R8 | fixed (mapping, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `OcrCaptureFailureTest` (2) ✔; device `OcrRepositoryTest.transientAuthenticationFailureIsRetryableNotSourceCorrupt` Device run C, 2026-11-28 (2f8e4ee): OcrRepositoryTest.transientAuthenticationFailureIsRetryableNotSourceCorrupt PASS. |
+| V-08 cancellation swallowed | R9 | fixed for save (JVM, mutation-proven); delete implemented; unverified (gap — pending physical-device run) | JVM `SaveCommitTest` (2) ✔; device `ImportRepositoryTest.cancellationAfterReadyCommitPropagatesAndRowIsReady`, `DeletionRepositoryTest.cancellationIsNotSwallowedByGenericCatch` (both now throw from the DAO seam, review R-02) Device run C, 2026-11-28 (2f8e4ee): ImportRepositoryTest.cancellationAfterReadyCommitPropagatesAndRowIsReady PASS; DeletionRepositoryTest.cancellationIsNotSwallowedByGenericCatch PASS. |
+| V-09 torn key file | R10 | fixed (JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `VaultKeyFileTest` (2), `BootstrapPlanTest.tornKeyWithNothingAtStakeIsAFreshInstall` ✔; device `VaultBootstrapperTest.tornKeyFileWithNoDatabaseAndNoArtefactsIsFreshInstall` Device run C, 2026-11-28 (2f8e4ee): VaultBootstrapperTest.tornKeyFileWithNoDatabaseAndNoArtefactsIsFreshInstall PASS. |
+| V-10 stray file blocks reset | R11 | fixed (wipe, JVM); end-to-end implemented; unverified (gap — pending physical-device run) | JVM `VaultDirectoryWipeTest` (3, incl. symlink) ✔; device `VaultResetRepositoryTest.strayNonUuidFileAndJournalDoNotBlockReset` Device run C, 2026-11-28 (2f8e4ee): VaultResetRepositoryTest.strayNonUuidFileAndJournalDoNotBlockReset PASS. |
+| V-11 triggers only on create | R12 | implemented; unverified (gap — pending physical-device run) | device `OcrDatabaseTest.readyInvariantTriggersExistAfterMigratingToCurrentVersion`; its mutation also needs the device Device run C, 2026-11-28 (2f8e4ee): OcrDatabaseTest.readyInvariantTriggersExistAfterMigratingToCurrentVersion PASS. |
+| V-12 hard-coded file ops in recovery | R15 | implemented; unverified (gap — pending physical-device run) | device `RecoveryRepositoryTest.injectedFileOpsFaultReachesRecovery` Device run C, 2026-11-28 (2f8e4ee): RecoveryRepositoryTest.injectedFileOpsFaultReachesRecovery PASS. |
 | V-14 schema version check | R17 | **deferred** | P2-06 (PR #23) has not merged; the step says to leave it for a follow-up |
-| V-16 synchronous level | R16 | FULL set on the writer connection (JVM-pinned); effective value implemented; unverified (gap — pending physical-device run) | JVM `DurableWritesTest` ✔; device `DatabasePragmaTest` (WAL/AUTOMATIC and TRUNCATE) |
-| VS-1 CAS transitions | R13 | fixed for the save commit (JVM); DAO implemented; unverified (gap — pending physical-device run) | JVM `SaveCommitTest` ✔; device `SourceDaoTest.compareAndSetStateTransitionLosesRaceExplicitly` |
-| VS-1 tolerant enum decoding | R14 | fixed (JVM); recovery path implemented; unverified (gap — pending physical-device run) | JVM `EnumDecodingTest` (3), app `OcrStateMapperTest` (3) ✔; device `RecoveryRepositoryTest.unknownSourceStateIsNeitherShownNorDeleted` |
+| V-16 synchronous level | R16 | FULL set on the writer connection (JVM-pinned); effective value implemented; unverified (gap — pending physical-device run) | JVM `DurableWritesTest` ✔; device `DatabasePragmaTest` (WAL/AUTOMATIC and TRUNCATE) Device run C, 2026-11-28 (2f8e4ee): DatabasePragmaTest 2/2 PASS. |
+| VS-1 CAS transitions | R13 | fixed for the save commit (JVM); DAO implemented; unverified (gap — pending physical-device run) | JVM `SaveCommitTest` ✔; device `SourceDaoTest.compareAndSetStateTransitionLosesRaceExplicitly` Device run C, 2026-11-28 (2f8e4ee): SourceDaoTest.compareAndSetStateTransitionLosesRaceExplicitly PASS. |
+| VS-1 tolerant enum decoding | R14 | fixed (JVM); recovery path implemented; unverified (gap — pending physical-device run) | JVM `EnumDecodingTest` (3), app `OcrStateMapperTest` (3) ✔; device `RecoveryRepositoryTest.unknownSourceStateIsNeitherShownNorDeleted` Device run C, 2026-11-28 (2f8e4ee): RecoveryRepositoryTest.unknownSourceStateIsNeitherShownNorDeleted PASS. |
 | CI OOM (run 45405099804) | addition | reader fixed (JVM); typed failure implemented; unverified (gap — pending physical-device run) | see below |
 
 Findings refuted: none. V-16 was decided by the coordinator on the static evidence below; the observed value is still pending.
@@ -210,3 +210,65 @@ instruction: no emulator, no device). `planBootstrap` lost its unused
 | R-07 | No chunk allocation for zero-byte reads at a boundary; the OOM catch now covers only the bounded read and the stage encryption. | JVM `BoundedStreamReaderTest` ✔ |
 | R-09 | `VaultDirectoryWipe` removes a symlink without following it. The reset `isOccupied` check-then-act window is **accepted** (coordinator decision, review R-09): an import starting between the check and the wipe fails its save and the stage is gone with the wipe. | JVM `VaultDirectoryWipeTest` ✔ |
 
+
+## Transition table (2026-11-28, review gap closure)
+
+Every `sources` / `ocr_revisions` state write in production code, with the guard
+that makes it a compare-and-set and the host test that proves a lost race.
+Statements live in `vault/src/main/java/org/openlife/vault/storage/TransitionSql.kt`
+so the host tests run the production SQL text.
+
+| Statement (TransitionSql.kt) | Guard | Caller checks row count | Lost-race host test (TransitionCompareAndSetTest) | Outcome on a lost race |
+|---|---|---|---|---|
+| `TRANSITION_STATE` (:11) | `state = :from` | yes, `SourceDao.kt:110` (`== 1`) | `sourceStateTransitionFromAStaleSnapshotChangesNoRow` | caller reports the stale snapshot |
+| `UPDATE_STAGED_METADATA` (:14) | `state = 'STAGED'` | yes, `ImportRepository.kt:276` (`changed == 1`) | `stagedMetadataIsNotWrittenOntoARowThatLeftStaged` | no write |
+| `SET_USER_CONTENT_KIND` (:21) | `state = 'READY'` | yes, `SourceViewRepository.kt:127` (`== 1`) | `userContentKindIsNotWrittenOntoANonReadyRow` | no write |
+| `DELETE_STAGED` (:25) | `state = 'STAGED'` | `ImportRepository.kt:304` yes; `RecoveryRepository.kt:67` and `:247` **no** (see below) | `deleteStagedNeverRemovesARowThatLeftStaged` | row kept |
+| `COMPLETE_RUNNING` (:28) | `state = 'RUNNING'` | yes, `OcrRepository.kt:233` (`moved == 1`) | `completeRunningLosesRaceAfterAFailureAndKeepsTheFailure` | the failure is kept |
+| `FINISH_RUNNING` (:35) | `state = 'RUNNING'` | **no**: `OcrRepository.kt:426` discards the count, by design (a revision that already ended keeps its first outcome) | `finishRunningLosesRaceAfterCompletionAndKeepsTheReading` | the reading is kept |
+| `SET_REVIEW_STATE` (:39) | `state = 'READY'` | yes, `OcrRepository.kt:383` (`== 1`) | `reviewStateIsNotWrittenOntoARevisionThatIsNotReady` | no write |
+| `MARK_RUNNING_STALE` (:43) | `state = 'RUNNING'` | sweep; count reported, `RecoveryRepository.kt:49` and `:129` | `startupSweepOnlyMarksRunningRevisionsStale` | only RUNNING rows change |
+
+Non-compare-and-set writes, recorded as design decisions (not changed here):
+
+- `SourceDao.deleteById` (`SourceDao.kt:65-66`, SQL `SourceRowRemoval.DELETE_SOURCE`,
+  `SourceRowRemoval.kt:62`). Unconditional `DELETE ... WHERE id = :id`. Callers:
+  `RecoveryRepository.kt:95-98` (`database.sourceDao()::deleteById`) and
+  `DeletionRepository.kt:78` (`sourceDao::deleteById`). The only guard is
+  `SourceRowRemoval.kt:70`, `check(sourceState == DELETING)`, in the same transaction.
+  The delete's row count is not checked. Open question: should `deleteById` return
+  `Int` and the removal fail when it is not 1?
+- `SourceDao.update` (`@Update`, `SourceDao.kt:26-27`). Full-row write. Its only
+  callers are test fixtures; no production caller was found by search. Open question:
+  mark it test-only or remove it.
+- Ignored `deleteStaged` counts. `RecoveryRepository.kt:67` and `:247` discard the
+  return value and still increment `cleanedStaged` / `cleaned`. If the row left STAGED
+  concurrently, the count is wrong (the row is kept, but reported as cleaned). Open
+  question: count only when the return value is 1. Not fixed in this record.
+
+Proof for the CAS rows: each of the eight host tests was proven by mutation in an
+earlier commit (one guard removed at a time, the named test fails, the guard restored).
+
+- Gate fix (commit 0447d30): `SourceRowRemovalBoundaryTest.onlyTheRoutineAndStagedCleanupRemoveSourceRows` failed after the TransitionSql extraction. The allowlist now names `TransitionSql.kt` (one sources DELETE, guarded to STAGED) and `SourceDao.kt` references `TransitionSql.DELETE_STAGED`. Test 2/2 passes.
+
+### Gate, 2026-11-28 (review gap closure)
+
+Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
+Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
+`scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): DatabasePragmaTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): DeletionRepositoryTest 11/11 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ImportRepositoryTest 35/35 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeScreenFlowTest 3/3 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): KeystoreWrapperTest 9/9 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrDatabaseTest 9/9 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrRepositoryTest 19/19 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RecoveryRepositoryTest 22/22 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SourceDaoTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SourceViewRepositoryTest 4/4 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultBootstrapperTest 14/14 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultResetRepositoryTest 4/4 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VerifyAllTest 4/4 PASS.

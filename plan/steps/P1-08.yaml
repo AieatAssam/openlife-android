@@ -128,6 +128,17 @@ notes: >
   VaultResetRepositoryTest; uiautomator dump of the key label.
 
   2026-11-28 tablet (API 26) at 6bb8758: AboutScreenTest 1/1 passed; AdaptiveLayoutTest 5/5 passed; BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; CoreFlowUxTest 12/12 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; RtlUiTest 1/1 passed; SettingsScreenTest 1/1 passed; VaultResetRepositoryTest 4/4 passed; VaultUnavailableFlowTest 2/2 passed.
+  2026-11-28 review gap closure: DependencyBoundaryTest.licenceReportListsExactlyTheReleaseRuntimeClasspath proven to fail on drift by mutation (generator tasks excluded, test rerun, sqlcipher-android row removed: FAIL, file restored). Caveats: a normal build regenerates the committed licence report first, and the test declares no input on it, so a changed report alone can leave the test UP-TO-DATE. Allowlist unchanged. Status unchanged.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AboutScreenTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AdaptiveLayoutTest 5/5 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): CoreFlowUxTest 12/12 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RtlUiTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SettingsScreenTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultResetRepositoryTest 4/4 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultUnavailableFlowTest 2/2 PASS.
+
 evidence: >
   RED 6c1b2fc: ./gradlew :app:testDebugUnitTest --tests 'org.openlife.app.settings.*'
   --tests 'org.openlife.app.boundary.SourceEgressBoundaryTest' ran 20 tests,

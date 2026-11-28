@@ -1,5 +1,6 @@
 package org.openlife.app.settings
 
+import android.annotation.SuppressLint
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteException
@@ -43,8 +44,10 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
      * 26-27 have no signing info; their `signatures` array holds the same
      * certificates that signed this APK (no rotation history exists there).
      */
+    // Lint cannot see the API 28 guard through signingPathFor(); SigningPathTest pins that guard.
+    @SuppressLint("NewApi", "InlinedApi")
     private fun signingCertificateBytes(): List<ByteArray> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (signingPathFor(Build.VERSION.SDK_INT) == SigningPath.SIGNING_INFO) {
             val info = packageInfo(PackageManager.GET_SIGNING_CERTIFICATES)
             return info.signingInfo?.apkContentsSigners.orEmpty().map { it.toByteArray() }
         }
@@ -101,3 +104,10 @@ internal class AppAboutPort(private val app: OpenLifeApp) : AboutPort {
         app.resources.openRawResource(resource).bufferedReader().use { it.readText() }
     }
 }
+
+/** The signing-data source for the installed APK, chosen by API level (P1-21-R3). */
+internal enum class SigningPath { SIGNING_INFO, LEGACY_SIGNATURES }
+
+/** API 28+ reads `signingInfo`; API 26-27 read the legacy `signatures` array. */
+internal fun signingPathFor(sdkInt: Int): SigningPath =
+    if (sdkInt >= Build.VERSION_CODES.P) SigningPath.SIGNING_INFO else SigningPath.LEGACY_SIGNATURES

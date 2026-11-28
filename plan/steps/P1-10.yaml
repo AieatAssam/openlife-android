@@ -135,6 +135,14 @@ notes: >
   of labelled text fields (device check pending). Status stays review.
 
   2026-11-28 tablet (API 26) at 6bb8758: AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set); BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; EdgeToEdgeUiTest 0/1 passed; EdgeToEdgeUiTest 1 failed: contentClearsSystemBarsWithLargeInsets; EvidenceNavigationTest 8/8 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; ScreenSemanticsTest 1/2 passed; ScreenSemanticsTest 1 failed: everyScreenPassesAccessibilityChecks; SearchScreenTest 3/3 passed; SecureWindowUiTest not present / zero cases.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EdgeToEdgeUiTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ScreenSemanticsTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SearchScreenTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowUiTest 0 testcases executed on API 26 (not in the XML; SdkSuppress minSdk Q).
 evidence: >
   RED 00d0dad: 12 of 29 targeted JVM tests failed for their intended reasons
   (Stale stamp label 3.23:1; source rules for gestures, pane titles,

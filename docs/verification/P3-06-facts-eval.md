@@ -78,3 +78,7 @@ were not tuned.
 - **Known deviations (text part):** D-1 M-20 (two silent MONEY misses) and D-2
   T-14 (expected abstention not recorded). Details in `docs/verification/facts-eval.md`.
 - **Unexplained:** the background `:app:testDebugUnitTest` failure above (open).
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsImageEval 0/1 pass; measureBothEnginesOverTheFactsImages FAILED (empty failure element (opt-in not set)).

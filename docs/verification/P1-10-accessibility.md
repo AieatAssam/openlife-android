@@ -430,3 +430,16 @@ Failures, each marked against main:
 The renamed `ScreenSemanticsTest.viewerSelectedSpanIsVisibleTextNotALiveRegion`
 has no main entry (it replaces the old live-region test). Its result is in the
 full run and is not a failure.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EdgeToEdgeUiTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ScreenSemanticsTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SearchScreenTest 3/3 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowUiTest 0 testcases executed on API 26 (not in the XML; SdkSuppress minSdk Q).
+
+- Device sweep 2026-11-28 (commit 6bb8758): ScreenSemanticsTest 1/2 (everyScreenPassesAccessibilityChecks FAIL), EdgeToEdgeUiTest and LargeFontUiTest FAIL; see docs/verification/device-main-2026-11-28-b.md. Run C (2f8e4ee): all three pass, see the Device run C section above.

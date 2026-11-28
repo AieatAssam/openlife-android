@@ -108,6 +108,16 @@ notes: >
   1a FactsFlowTest.confirmingAnExtractedDateThenShowingItsEvidenceTakesTwoTaps added; tablet 14/14 pass. The fake gateway keeps the confirm in memory, so vault persistence is proven by vault tests, not this run. Commit 0f93afa.
   1b EarlierReadingViewerTest: anEarlierReadingViewModelWritesNothingToTheStores plus positive control aCurrentReadingViewModelReachesTheStores; tablet 5/5 pass. Guard mutation (if (true)) FAILED at EarlierReadingViewerTest.kt:197, reverted. Commit fdae7c1.
   Deviation: two device runs started while the pre-run pgrep printed a PID; the brief's wait-and-recheck rule was not followed. Recorded in docs/verification/P3-05-facts-ui.md.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EarlierReadingViewerTest 5/5 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsFlowTest 14/14 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsInertValuesTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsScreenTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrRepositoryTest 19/19 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ScreenSemanticsTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenC1Test 10/10 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenTest 3/3 PASS.
 
 
 evidence: >

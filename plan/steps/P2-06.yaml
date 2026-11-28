@@ -1,7 +1,7 @@
 id: P2-06
 title: Evidence viewer UX
 phase: P2
-status: todo
+status: review
 depends_on: [P2-01, P1-03]
 estimate: L
 owner: agent
@@ -145,3 +145,7 @@ notes: >
   state-in/callbacks-out to ease that move.
 
   2026-11-28 tablet (API 26) at 6bb8758: EvidenceNavigationTest 8/8 passed; OcrDatabaseTest 9/9 passed; OcrRepositoryTest 19/19 passed; ViewerScreenC1Test 10/10 passed.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrDatabaseTest 9/9 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrRepositoryTest 19/19 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenC1Test 10/10 PASS.

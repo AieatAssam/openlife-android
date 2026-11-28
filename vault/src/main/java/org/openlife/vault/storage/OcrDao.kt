@@ -23,21 +23,15 @@ interface OcrDao {
     suspend fun insertUserRevision(revision: OcrUserRevisionEntity)
 
     /** RUNNING -> READY with its counts; 0 when the revision is no longer RUNNING. */
-    @Query(
-        """
-        UPDATE ocr_revisions SET state = 'READY', extractedAt = :extractedAt, charCount = :charCount,
-            spanCount = :spanCount
-        WHERE id = :id AND state = 'RUNNING'
-        """,
-    )
+    @Query(TransitionSql.COMPLETE_RUNNING)
     suspend fun completeRunning(id: String, extractedAt: Long, charCount: Int, spanCount: Int): Int
 
     /** RUNNING -> a terminal state with its reason; 0 when the revision is no longer RUNNING. */
-    @Query("UPDATE ocr_revisions SET state = :state, failureReason = :reason WHERE id = :id AND state = 'RUNNING'")
+    @Query(TransitionSql.FINISH_RUNNING)
     suspend fun finishRunning(id: String, state: String, reason: String): Int
 
     /** Review of a READY revision only; 0 when it is not READY. */
-    @Query("UPDATE ocr_revisions SET reviewState = :reviewState WHERE id = :id AND state = 'READY'")
+    @Query(TransitionSql.SET_REVIEW_STATE)
     suspend fun setReviewState(id: String, reviewState: String): Int
 
     @Query("SELECT * FROM ocr_revisions WHERE id = :id")
@@ -68,7 +62,7 @@ interface OcrDao {
     @Query(OcrPointerSql.CURRENT_CORRECTION)
     suspend fun currentCorrection(revisionId: String, spanId: String?): String?
 
-    @Query("UPDATE ocr_revisions SET state = 'STALE', failureReason = 'PROCESS_RESTART' WHERE state = 'RUNNING'")
+    @Query(TransitionSql.MARK_RUNNING_STALE)
     suspend fun markRunningStale(): Int
 
     @Query("SELECT COUNT(*) FROM ocr_revisions")

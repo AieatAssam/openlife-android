@@ -81,7 +81,7 @@ fun VaultUnavailableScreen(
     }
 }
 
-private fun VaultUnavailableCause.explanationString(): Int = when (this) {
+internal fun VaultUnavailableCause.explanationString(): Int = when (this) {
     VaultUnavailableCause.KEYSTORE_TEMPORARILY_UNAVAILABLE -> R.string.vault_unavailable_keystore
     VaultUnavailableCause.KEY_FILE_CORRUPT -> R.string.vault_unavailable_corrupt_key
     VaultUnavailableCause.KEY_UNWRAP_FAILED -> R.string.vault_unavailable_unwrap

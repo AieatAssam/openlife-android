@@ -233,3 +233,7 @@ Notes:
   and URL precision 3/4 (img-14, the truncated URL, still a wrong value). These are not tuned; they are recorded.
 - Unlisted abstentions: Tesseract 2, ML Kit 3. `raw_text_differs`: Tesseract 2, ML Kit 0.
 - Not changed: F2 (img-21 `Doors 6:00 pm -11:00 pm`, ML Kit) and D-1 (text part) remain open, as recorded above.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsImageEval 0/1 pass; measureBothEnginesOverTheFactsImages FAILED (empty failure element (opt-in not set)).
