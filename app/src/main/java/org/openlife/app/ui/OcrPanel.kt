@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +71,6 @@ internal fun OcrSection(
             if (!readOnly) {
                 OpenLifeTextButton(
                     onClick = onExtractText,
-                    modifier = Modifier.minimumInteractiveComponentSize(),
                     enabled = source.state == SourceState.READY,
                 ) {
                     Text(stringResource(R.string.viewer_run_again))
@@ -198,13 +196,11 @@ private fun OcrReadyContent(state: OcrUiState.Ready, actions: SpanActions, onRev
         Row {
             OpenLifeTextButton(
                 onClick = { onReview(OcrReviewState.ACCEPTED) },
-                modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
                 Text(stringResource(R.string.viewer_accept_text))
             }
             OpenLifeTextButton(
                 onClick = { onReview(OcrReviewState.REJECTED) },
-                modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
                 Text(stringResource(R.string.viewer_reject_text))
             }
