@@ -1,7 +1,10 @@
 package org.openlife.app.ui
 
+import android.os.Build
+import android.util.Log
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.Insets
@@ -9,6 +12,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -38,6 +42,8 @@ class EdgeToEdgeUiTest {
         FirstRunPreferences.setAcknowledged(InstrumentationRegistry.getInstrumentation().targetContext)
     }
 
+    // Below API 30 the AndroidX core library animates injected insets, so they reach Compose only after an animator.
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.R)
     @Test
     fun contentClearsSystemBarsWithLargeInsets() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -63,7 +69,50 @@ class EdgeToEdgeUiTest {
         }
     }
 
+    /** The same claim against the insets the window really has, on every supported API level. */
+    @Test
+    fun contentClearsTheRealSystemBars() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            var density = 1f
+            var heightPx = 0
+            var statusTopPx = 0
+            var navigationBottomPx = 0
+            scenario.onActivity { activity ->
+                density = activity.resources.displayMetrics.density
+                val decor = activity.window.decorView
+                heightPx = decor.height
+                val insets = ViewCompat.getRootWindowInsets(decor)!!
+                statusTopPx = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                navigationBottomPx = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            }
+            composeRule.waitForIdle()
+            // The list loads asynchronously ("Loading…" first); wait for its import action (state-based).
+            composeRule.waitUntil(LIST_TIMEOUT_MS) {
+                composeRule.onAllNodesWithText("Import from photos").fetchSemanticsNodes().isNotEmpty()
+            }
+            val statusTop = Dp(statusTopPx / density)
+            val navigationTop = Dp((heightPx - navigationBottomPx) / density)
+
+            val title = composeRule.onNodeWithText("OpenLife").getBoundsInRoot()
+            assertTrue(
+                "the title (top ${title.top}) is under the status bar (inset $statusTop)",
+                title.top >= statusTop,
+            )
+            val import = composeRule.onNodeWithText("Import from photos").getBoundsInRoot()
+            Log.i(
+                "EdgeToEdgeReal",
+                "statusTop=$statusTop navigationTop=$navigationTop heightPx=$heightPx density=$density " +
+                    "title=${title.top}..${title.bottom} import=${import.top}..${import.bottom}",
+            )
+            assertTrue(
+                "the import action (bottom ${import.bottom}) is under the navigation bar (top $navigationTop)",
+                import.bottom <= navigationTop,
+            )
+        }
+    }
+
     private companion object {
         const val INSET_PX = 300
+        const val LIST_TIMEOUT_MS = 10_000L
     }
 }
