@@ -10,7 +10,6 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.then
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -22,6 +21,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openlife.app.a11y.describeClip
+import org.openlife.app.a11y.isClippedText
 import org.openlife.app.navigation.OpenLifeNavHost
 import org.openlife.app.navigation.Routes
 import org.openlife.app.test.FakeAppContainer
@@ -101,13 +102,9 @@ class LargeFontUiTest {
                     node.boundsInRoot.width + 1f >= node.size.width,
                 )
             }
-            val layouts = mutableListOf<TextLayoutResult>()
-            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
             // The node's text is named so a failure says which label overflows.
             val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
-            layouts.forEach {
-                assertTrue("$where: text overflows its layout: '$text'", !it.didOverflowWidth)
-            }
+            assertTrue("$where: text overflows its layout: '$text' ${node.describeClip()}", !node.isClippedText())
         }
     }
 

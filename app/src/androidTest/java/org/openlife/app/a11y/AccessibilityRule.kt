@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import org.junit.rules.TestRule
 import org.junit.runner.Description
@@ -99,12 +98,12 @@ class AccessibilityRule(
     fun findClippedText(): List<String> {
         composeRule.waitForIdle()
         return composeRule.onAllNodes(ANY, useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { node ->
-            val layout = node.config.getOrNull(SemanticsActions.GetTextLayoutResult) ?: return@mapNotNull null
-            val results = mutableListOf<TextLayoutResult>()
-            layout.action?.invoke(results)
-            val clipped = results.any { it.hasVisualOverflow }
-            val issue = Issue("clipped-text", node, "text overflows its bounds")
-            if (clipped && suppressions.none { it.check == issue.check && it.matches(node) }) issue.toString() else null
+            val issue = Issue("clipped-text", node, "text overflows its bounds: ${node.describeClip()}")
+            if (node.isClippedText() && suppressions.none { it.check == issue.check && it.matches(node) }) {
+                issue.toString()
+            } else {
+                null
+            }
         }
     }
 
