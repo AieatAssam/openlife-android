@@ -1,5 +1,6 @@
 package org.openlife.app.a11y
 
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -91,15 +92,30 @@ class ClippedTextRuleTest {
         Text("Verifying…" + " ".repeat(40), modifier = Modifier.testTag("n4"))
     }
 
+    /**
+     * Probe only (logged, not asserted): trailing spaces widen the measured line in a narrow box.
+     * The measured line decides whether the rule over-flags a text that is fully visible.
+     */
+    @Test
+    fun trailingWhitespaceInNarrowBoxProbe() {
+        show {
+            Text("Verifying…" + " ".repeat(40), modifier = Modifier.width(80.dp).testTag("n5"))
+        }
+        val node = nodeWithTag("n5")
+        Log.i(TAG, "n5 probe flagged=${node.isClippedText()} ${node.describeClip()}")
+    }
+
     private fun expectFlagged(tag: String, content: @Composable () -> Unit) {
         show(content)
         val node = nodeWithTag(tag)
+        Log.i(TAG, "$tag flagged=${node.isClippedText()} ${node.describeClip()}")
         assertTrue("$tag must be flagged: ${node.describeClip()}", node.isClippedText())
     }
 
     private fun expectNotFlagged(tag: String, content: @Composable () -> Unit) {
         show(content)
         val node = nodeWithTag(tag)
+        Log.i(TAG, "$tag flagged=${node.isClippedText()} ${node.describeClip()}")
         assertTrue("$tag must not be flagged: ${node.describeClip()}", !node.isClippedText())
     }
 
@@ -120,6 +136,7 @@ class ClippedTextRuleTest {
     }
 
     private companion object {
+        const val TAG = "ClippedTextRule"
         const val LONG = "Synthetic appointment confirmation reference 0042 for the clinic on the third floor, " +
             "bring the printed letter and the reference number"
         const val LONG_CUT_BY_TWO_LINES = "$LONG. $LONG. $LONG."
