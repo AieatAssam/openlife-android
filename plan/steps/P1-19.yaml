@@ -188,3 +188,5 @@ notes: >
   Cut kept and documented (U-04); endExternalActivity in onResume not done
   (could relock during device-credential entry). No Gradle run locally;
   hosted CI verifies. Details in docs/verification/P1-19-app-audit-remediation.md.
+
+  2026-11-28 tablet (API 26) at 6bb8758: AccessibilitySemanticsTest 12/12 passed; AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set); AutofillExclusionTest 2/2 passed; BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; ButtonShapeTest 1/1 passed; ContentTextFieldTest 2/2 passed; IntakeScreenFlowTest 3/3 passed; MultiWindowScrubTest 3/3 passed; NavigationBackTest 4/4 passed; OcrPersistenceFlowTest 2/2 passed; SettingsRotationTest 1/1 passed.

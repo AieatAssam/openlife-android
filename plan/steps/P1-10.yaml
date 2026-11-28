@@ -133,6 +133,8 @@ notes: >
   manual-dispatch only); default focus indicator about 1.2:1 on paper; no
   accessible pan for zoomed images (WCAG 2.5.7); possible double announcement
   of labelled text fields (device check pending). Status stays review.
+
+  2026-11-28 tablet (API 26) at 6bb8758: AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set); BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; EdgeToEdgeUiTest 0/1 passed; EdgeToEdgeUiTest 1 failed: contentClearsSystemBarsWithLargeInsets; EvidenceNavigationTest 8/8 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; ScreenSemanticsTest 1/2 passed; ScreenSemanticsTest 1 failed: everyScreenPassesAccessibilityChecks; SearchScreenTest 3/3 passed; SecureWindowUiTest not present / zero cases.
 evidence: >
   RED 00d0dad: 12 of 29 targeted JVM tests failed for their intended reasons
   (Stale stamp label 3.23:1; source rules for gestures, pane titles,

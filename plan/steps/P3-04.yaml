@@ -75,6 +75,10 @@ notes: >
   guard. (3) The three opt-in measurement tests (OcrEngineMeasurementTest, OcrEvaluationTest,
   RecoveryTimingTest) fail without their instrumentation argument; Gradle still printed BUILD SUCCESSFUL.
 
+  2026-11-28 tablet (API 26) at 6bb8758: FactExtractionRepositoryTest 8/8 passed; OcrEngineMeasurementTest 0/1 passed; OcrEngineMeasurementTest 1 failed: measureEnginesOnSyntheticFixtures (opt-in not set); OcrEvaluationTest 0/1 passed; OcrEvaluationTest 1 failed: evaluateRegisteredEnginesOverTheFixtureSet (opt-in not set); RecoveryTimingTest 0/1 passed; RecoveryTimingTest 1 failed: recoveryTimeWithFiftySources (opt-in not set).
+
+  Review sweep 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): status stays review because dependency P3-02 is review, not done. The receipt criterion is evidenced on the tablet at 6bb8758 with the synthetic receipt in vault/src/androidTest/java/org/openlife/vault/storage/FactDeviceRows.kt ('Due 26.11.2026', 'Total EUR 12.50').
+
 evidence: >
   Claim 3319c6a; RED df14add (eight host and androidTest cases); GREEN ffc162e;
   REFACTOR 3300ede. Gate (foreground re-run, scratchpad p304-gate2.log):

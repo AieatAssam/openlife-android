@@ -44,6 +44,10 @@ notes: >
   108) reject unknown kind, origin and status, and a host test proves the status
   rejection. SHOWN_FACT checks status only; an unknown kind or origin cannot be stored, so
   that is unreachable here too. C2-13 wording is for the owner. Index-every-revision (C2-R49, ZZ-09) was kept over the brief's remove-on-stale.
+
+  2026-11-28 tablet (API 26) at 6bb8758: FactSearchMigrationSqlCipherTest 2/2 passed; FtsAvailabilityTest 2/2 passed; SearchRepositoryTest 9/9 passed; SearchScreenTest 3/3 passed.
+
+  Review sweep 2026-11-28 (coordinating session under the owner's delegation of 2026-11-24): status stays review; dependencies P3-04 (review) and P2-08 (review) are not done. The C2-R14 amendment is present at docs/capabilities/C2.md line 385 ('Amendment 2026-11-28 (S-01, reason F-71): reading order is rowid only').
 acceptance_criteria: ["Fact search works and respects status."]
 docs_to_update: [docs/decisions/0010-local-search.md]
 risks: []

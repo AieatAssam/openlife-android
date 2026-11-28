@@ -284,3 +284,14 @@ check this) was probed with the corpus driver: `\u200B€5`, `€5\u200B` and
 abstain the digit and mark with no kind; none gives a value. The commits
 after d708095 change only `docs/` Markdown and `plan/plan.yaml`.
 
+
+## 2026-11-28 review sweep: JVM totals
+
+Recorded by the coordinating session under the owner's delegation of 2026-11-24. Code at 56a088d. This step names no instrumented test class, so the totals are JVM only.
+
+- vault JVM: 71 classes, 344 tests, 0 failures.
+- eval JVM: 9 classes, 38 tests, 0 failures.
+- facts.extract JVM: 8 classes, 46 tests, 0 failures.
+- ExtractorSafetyTest.noRegexResolvingOrFloatingPointApisInExtractors passes. It checks for regex, resolving and floating-point APIs. It does not check Android imports.
+- ExtractorSafetyTest.adversarialInputsCompleteUnder50ms passes (time bound).
+- Android-free: a grep of vault/src/main/java/org/openlife/vault/facts/extract (27 files) finds no android import. Its imports are org.openlife, kotlin, java and kotlinx only. This is a grep result, not a test.

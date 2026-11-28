@@ -191,3 +191,19 @@ with the same 13 skips as CI, and on 3.53.3.
   (leading keywords and object name, no values) and the host version.
 - The `:vault` test tasks print failed tests with full exceptions and causes,
   skipped tests, and standard error.
+
+## 2026-11-28 review sweep: mapping and device record
+
+Recorded by the coordinating session under the owner's delegation of 2026-11-24. JVM code at 56a088d; device at 6bb8758.
+
+**JVM rows.** Owned-row tests pass at 56a088d: FactDatabaseTest 5/5, FactGuardTest 5/5, SourceRowRemovalTest 2/2, SourceRowRemovalBoundaryTest 2/2, DependencyEdgeTest 4/4, SchemaV5MigrationTest 5/5, FactWriterTest 14/14, FactReadHostTest 4/4, OcrRevisionPointerTest 2/2, EnumDecodingTest 5/5, FactReadMappingTest 6/6, FactWriteFailureTest 1/1, SearchIndexBoundaryTest 3/3.
+
+**Gap: C2-R52 is not enforced.** C2-R52 ("A boundary test enforces this": the UI never touches DAOs and writes only through repositories) has no boundary test. The row is open and the step stays review.
+
+**Sub-rules not matched by name.** A search found no test that names the depth bound of 32 (C2-R19), the zero-row compare-and-set refusal (C2-R23), or a status recomputation after every operation (C2-R22). FactWriterTest runs the stale traversal against production SQL; the owner should confirm whether that covers the bound. These are recorded as unmapped, not as passing.
+
+**Device rows at 6bb8758 (tablet, API 26; no failure child in the JUnit XML):**
+- DeletionRepositoryTest: deletingAReadySourceRemovesTheRowAndBlob passed (class 11/11).
+- FactDatabaseSqlCipherTest: versionFiveVaultWithRowsMigratesToTheC2SchemaOnSqlCipher passed.
+- FactRepositoryTest: correctionOnSpanMarksDependentRevisionsStale and basisEdgeMustPointToAnOlderRevisionOfTheSameFact passed.
+- OcrFactHooksTest: 11 cases passed, including staleTrigger_SPAN_CORRECTED, staleTrigger_BASIS_STALE, staleTrigger_SPAN_REJECTED, staleTrigger_READING_REJECTED, staleTrigger_READING_REPLACED, staleTrigger_READING_CORRECTED, undoRejectBumpsEpoch, autoRunAfterReadyCreatesFactsOnce, onReadyFailureStillCompletesOcr, lateFinisherDoesNotStaleCurrentFacts and staleMarkFailureRollsBackPointerMoveSpansAndEpoch.

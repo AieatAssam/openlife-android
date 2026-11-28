@@ -126,6 +126,8 @@ notes: >
   AboutScreenTest, SettingsScreenTest, CoreFlowUxTest, AdaptiveLayoutTest,
   LargeFontUiTest, RtlUiTest, VaultUnavailableFlowTest,
   VaultResetRepositoryTest; uiautomator dump of the key label.
+
+  2026-11-28 tablet (API 26) at 6bb8758: AboutScreenTest 1/1 passed; AdaptiveLayoutTest 5/5 passed; BrandScreenshotInstrumentedTest 0/3 passed; BrandScreenshotInstrumentedTest 3 failed: listDetailExpandedMatchesGolden; deleteDialogMatchesGolden; listViewerFirstRunMatchGoldensLightAndDark; CoreFlowUxTest 12/12 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; RtlUiTest 1/1 passed; SettingsScreenTest 1/1 passed; VaultResetRepositoryTest 4/4 passed; VaultUnavailableFlowTest 2/2 passed.
 evidence: >
   RED 6c1b2fc: ./gradlew :app:testDebugUnitTest --tests 'org.openlife.app.settings.*'
   --tests 'org.openlife.app.boundary.SourceEgressBoundaryTest' ran 20 tests,
