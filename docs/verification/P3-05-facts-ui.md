@@ -84,7 +84,7 @@ Commits on `plan/P3-05-facts-ui` (not pushed): `b2e8441` U-01, `eb9757d` U-02 an
 
 | Finding | Fix | Tests | Result |
 | --- | --- | --- | --- |
-| U-01 a reading of another source is shown | `findRevisionOfSource` in the DAO; `Unavailable` state | `OcrViewModelTest.aReadingOfAnotherSourceIsUnavailableNotShown` (JVM); `EarlierReadingViewerTest.readingOfAnotherSourceIsRejected` (device); `OcrRepositoryTest.observeOcrViewOfRevisionRefusesAReadingOfAnotherSource` (vault androidTest, compiled, not run on device) | JVM and device pass; repository test not run |
+| U-01 a reading of another source is shown | `findRevisionOfSource` in the DAO; `Unavailable` state | `OcrViewModelTest.aReadingOfAnotherSourceIsUnavailableNotShown` (JVM); `EarlierReadingViewerTest.readingOfAnotherSourceIsRejected` (device); `OcrRepositoryTest.observeOcrViewOfRevisionRefusesAReadingOfAnotherSource` (vault androidTest, compiled, not run on device) | JVM and device pass; repository test not run Device run C, 2026-11-28 (2f8e4ee): EarlierReadingViewerTest.readingOfAnotherSourceIsRejected PASS; OcrRepositoryTest.observeOcrViewOfRevisionRefusesAReadingOfAnotherSource PASS. |
 | U-02 a malformed reading id must stay read-only | `earlierReading` flag set from the route | `ViewerSessionTest.malformedReadingIdStaysReadOnly` (JVM) | pass |
 | U-03 writes and delete reach the stores from an earlier reading | `ViewerWrites` guard; `delete()` no-op when read-only | `ViewerSessionTest.deleteIsANoOpWhenReadOnly`; `ViewerViewModelTest.mutationsAreNoOpsWhenReadOnly` and `mutationsReachTheStoresWhenWritable` (JVM) | pass; the guard is tested on the JVM because `ViewerViewModel` needs `viewModelScope` |
 | U-04 correction-derived origin and unknown origin or status not named | `ocrUserRevisionId` carried through `FactEvidence`; labels and icons for "from your correction", "Unknown origin", "Unknown status" | `FactReadMappingTest.evidenceKeepsTheCorrectionItWasReadFrom`; `FactDisplayTest.aValueReadThroughACorrectionIsExtractedFromIt` (JVM); `FactsScreenTest.originFromCorrectionAndUnrecognisedLabels` (device) | pass. The device test was not observed failing first |
@@ -156,3 +156,16 @@ Limit: `FakeFactsGateway(persistReviews = true)` keeps the confirmed status in m
 **Pre-run check deviation (recorded, not hidden).** The brief requires `pgrep -f '[G]radleWrapperMain'` and `pgrep -f '[c]onnectedDebugAndroidTest'` to print nothing before a Gradle run, and to wait and re-check if a PID prints. Both device runs above started while the pre-run check printed a PID (2897498 before FactsFlowTest; 2898385 before the unmutated EarlierReadingViewerTest). I did not wait. Both runs completed with exit 0 and XML results, and no other run was seen to overlap. The rule was not followed for these two runs.
 
 Commits: `0f93afa` (1a, with the shared fake changes), `fdae7c1` (1b).
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EarlierReadingViewerTest 5/5 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsFlowTest 14/14 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsInertValuesTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): FactsScreenTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrRepositoryTest 19/19 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ScreenSemanticsTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenC1Test 10/10 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenTest 3/3 PASS.

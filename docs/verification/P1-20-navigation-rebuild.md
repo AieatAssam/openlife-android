@@ -67,7 +67,7 @@ BUILD SUCCESSFUL in 7m 28s.
 
 | Suite | Before (cc7b768) | After | Failures |
 | --- | --- | --- | --- |
-| `:app` JVM (debug unit) | 146 (derived from the diff, 175 − 31 + 2; not run at cc7b768) | 175 (+31 new, −2 in the deleted unit `NavigationBackTest`) | 0 |
+| `:app` JVM (debug unit) | 146 (derived from the diff, 175 − 31 + 2; not run at cc7b768) | 175 (+31 new, −2 in the deleted unit `NavigationBackTest`) | 0 Device run C, 2026-11-28 (2f8e4ee): NavigationBackTest 4/4 PASS. |
 | `:vault` JVM | 191 (run at e69ba0b, before the merge) | 193 (+2 from P2-04 via the merge) | 0 |
 | `:eval` JVM (P2-04) | — | 26 | 0 |
 
@@ -194,7 +194,7 @@ failing. Until then the grep unit tests `SecureWindowTest`,
 ## Thread.sleep (R8)
 
 `grep -rn 'Thread.sleep' app/src/androidTest vault/src/androidTest` after
-merging main: 12 hits, each preceded by a `// P1-20-R8:` comment. Five are
+merging main: 12 hits at the time of writing (current count 7 in app/src/androidTest and vault/src/androidTest, per the grep on 2026-11-28; untagged sites listed below), each preceded by a `// P1-20-R8:` comment. Five are
 simulated slow sources or measurement sampling intervals (the delay is the
 behaviour under test: `IntakeScreenFlowTest` 52, `IntakeAndListFlowTest`
 82, `OcrRepositoryTest` 338, `OcrEngineMeasurementTest` 66,
@@ -321,3 +321,26 @@ list above:
   Compose, not observed.
 - An OCR run started just before the app is backgrounded past the timeout
   finishes; one started after the timeout waits for unlock.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AdaptiveLayoutTest 5/5 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): CoreFlowUxTest 12/12 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EdgeToEdgeUiTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): EvidenceNavigationTest 8/8 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeActivityTest 8/8 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeAndListFlowTest 19/19 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): InternalLinkTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): MultiWindowScrubTest 3/3 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): NavigationBackTest 4/4 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RtlUiTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SavedStateTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowUiTest 0 testcases executed on API 26 (not in the XML; SdkSuppress minSdk Q).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerByIdTest 3/3 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ViewerScreenC1Test 10/10 PASS.
+
+- 2026-11-28 recount: `grep -rn Thread.sleep app/src/androidTest vault/src/androidTest` gives 7 hits. Without a `// P1-20-R8:` comment on the line before: app/src/androidTest/java/org/openlife/app/ui/IntakeAndListFlowTest.kt:613; app/src/androidTest/java/org/openlife/app/lock/AppLockFlowTest.kt:323; vault/src/androidTest/java/org/openlife/vault/repository/OcrRepositoryTest.kt:341.

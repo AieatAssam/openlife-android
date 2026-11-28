@@ -267,3 +267,15 @@ Added to the on-device checks:
 Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
 Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
 `scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AboutScreenTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AdaptiveLayoutTest 5/5 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): BrandScreenshotInstrumentedTest 0/3 pass; listDetailExpandedMatchesGolden FAILED (AssumptionViolatedException: no committed list-detail goldens for render profile api26-AGS2-W09EEA-320dpi); deleteDialogMatchesGolden FAILED (AssumptionViolatedException: no committed delete-dialog goldens for render profile api26-AGS2-W09EEA-320dpi); listViewerFirstRunMatchGoldensLightAndDark FAILED (AssumptionViolatedException: no committed goldens for render profile api26-AGS2-W09EEA-320dpi).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): CoreFlowUxTest 12/12 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): LargeFontUiTest 2/2 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RtlUiTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SettingsScreenTest 1/1 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultResetRepositoryTest 4/4 PASS.
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultUnavailableFlowTest 2/2 PASS.

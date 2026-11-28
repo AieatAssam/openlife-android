@@ -1,7 +1,7 @@
 id: P1-18
 title: Vault audit remediation
 phase: P1
-status: todo
+status: review
 depends_on: [P1-01, P1-06, P1-14, P1-15, P2-01, P2-02]
 estimate: L
 owner: agent
@@ -167,3 +167,16 @@ notes: >
   2026-11-28 tablet (API 26) at 6bb8758: DatabasePragmaTest 2/2 passed; DeletionRepositoryTest 11/11 passed; ImportRepositoryTest 35/35 passed; KeystoreWrapperTest 9/9 passed; OcrDatabaseTest 9/9 passed; OcrRepositoryTest 19/19 passed; RecoveryRepositoryTest 22/22 passed; SourceDaoTest 1/1 passed; SourceViewRepositoryTest 4/4 passed; VaultBootstrapperTest 14/14 passed; VaultResetRepositoryTest 4/4 passed; VerifyAllTest 4/4 passed.
 
   2026-11-28 review gap closure: DATABASE_MISSING explanation is a JVM test (854c6f7); the rendered screen is still an unrun device check. The eight compare-and-set statements have lost-race host tests (37b270b); the transition table, with the non-CAS items deleteById, SourceDao.update and the ignored deleteStaged counts at RecoveryRepository.kt:67 and :247, is in docs/verification/P1-18-vault-remediation.md. Status unchanged.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): DatabasePragmaTest 2/2 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): DeletionRepositoryTest 11/11 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): ImportRepositoryTest 35/35 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): IntakeScreenFlowTest 3/3 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): KeystoreWrapperTest 9/9 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrDatabaseTest 9/9 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrRepositoryTest 19/19 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): RecoveryRepositoryTest 22/22 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SourceDaoTest 1/1 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SourceViewRepositoryTest 4/4 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultBootstrapperTest 14/14 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VaultResetRepositoryTest 4/4 PASS.
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): VerifyAllTest 4/4 PASS.

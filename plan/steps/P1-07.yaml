@@ -1,7 +1,7 @@
 id: P1-07
 title: Optional app lock (ADR-0004)
 phase: P1
-status: todo
+status: review
 depends_on: [P0-07, P1-06]
 estimate: L
 owner: agent
@@ -92,3 +92,4 @@ rollback: "Feature flag off by default; remove Settings entry."
 
 notes: >
   2026-11-28 tablet (API 26) at 6bb8758: AppLockFlowTest 5/6 passed; AppLockFlowTest 1 failed: deviceCredentialUnlockBelowApi30KeepsThePendingShare (AssumptionViolated: device-PIN opt-in not set).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).

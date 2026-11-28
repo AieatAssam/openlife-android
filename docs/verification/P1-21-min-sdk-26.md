@@ -29,7 +29,7 @@ Device: owner's API 26 tablet. Install a debug build with `adb install` from the
 | 1 | App installs and launches on Android 8.0 (API 26) | unverified (gap — pending physical-device run) |
 | 2 | App lock with fingerprint (BIOMETRIC_WEAK \| DEVICE_CREDENTIAL): prompt appears, fingerprint unlocks, cancel stays locked | unverified (gap — pending physical-device run) |
 | 3 | App lock with PIN/pattern only (no fingerprint enrolled): device-credential prompt unlocks | unverified (gap — pending physical-device run) |
-| 4 | Pending share survives a credential unlock (AppLockFlowTest A-12 behaviour on device) | unverified (gap — pending physical-device run) |
+| 4 | Pending share survives a credential unlock (AppLockFlowTest A-12 behaviour on device) | unverified (gap — pending physical-device run) Device run C, 2026-11-28 (2f8e4ee): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)). |
 | 5 | Photo pick via the fallback picker (PickVisualMedia below API 33) opens and returns an image | unverified (gap — pending physical-device run) |
 | 6 | Share intake from another app's share sheet, including a photo | unverified (gap — pending physical-device run) |
 | 7 | OCR on a picked photo produces text (SampledBitmapDecoder and OcrBitmapPreparer paths) | unverified (gap — pending physical-device run) |
@@ -134,7 +134,7 @@ Fixed in this step (each change is test-only; no production code changed):
 - `savedBundleHoldsNoContent`, moved to the new `SearchQuerySavedStateTest` (no compose rule in that class): (d), harness. With the compose rule declared in the same class, the real list stayed on its "Loading..." placeholder although `OpenLifeApp` had emitted `Loaded` (logcat: `vm state=Loaded` at +1.7 s; pane last composed with `Loading`). Without the rule, the pane recomposed with `Loaded` at +1.7 s and the test passed in 6.9 s. The mechanism was not identified. Product path checked by manual launch on the tablet (no instrumentation): the list left "Loading..." and showed "Nothing kept yet". The test now waits for the loading text to disappear before tapping search. Passes alone (`run4-SearchQuerySavedStateTest.xml`, `tests=1 failures=0`).
 - `fieldIsEmptyAfterTheActivityStops`, moved from `SearchScreenTest` to the new `SearchFieldResetTest`: (d) and a test assumption. `MainActivity.onStop` clears the search query (ADR-0010), but the search screen can stay open. The test assumed the search button returned. The reopen step now accepts either the open field or the search button, and the assertion that the query text is absent is unchanged. Passes alone (`run4-SearchFieldResetTest.xml`, `tests=1 failures=0`). `SearchScreenTest` passes alone, 2 of 2.
 - `IntakeScreenFlowTest.saveThenHomeEndsReadyOrCleanlyCancelledNeverUnknown`: test defect. `ViewModelProvider.create` was called without `CreationExtras`, so `createSavedStateHandle()` threw `IllegalArgumentException: CreationExtras must have a value by VIEW_MODEL_STORE_OWNER_KEY`. The test now supplies a `ComponentActivity` (from `ActivityScenario`) as both owners, as `IntakeActivity` does through `viewModels()`. Assertions unchanged. Class passes alone, 3 of 3 (`run4-IntakeScreenFlowTest.xml`).
-- `AdaptiveLayoutTest.expandedBackClearsSelectionBeforeLeaving`: test defect. The assertion read `composeRule.activity` after the second Back had destroyed it (`NullPointerException: Cannot run onActivity since Activity has been destroyed already`). The activity is now captured before that Back; the same `isFinishing` assertion is kept. Passes in the class run (`run4-AdaptiveLayoutTest-fix.xml`).
+- `AdaptiveLayoutTest.expandedBackClearsSelectionBeforeLeaving`: test defect. The assertion read `composeRule.activity` after the second Back had destroyed it (`NullPointerException: Cannot run onActivity since Activity has been destroyed already`). The activity is now captured before that Back; the same `isFinishing` assertion is kept. Passes in the class run (`run4-AdaptiveLayoutTest-fix.xml`). Device run C, 2026-11-28 (2f8e4ee): AdaptiveLayoutTest.expandedBackClearsSelectionBeforeLeaving PASS; AdaptiveLayoutTest 5/5 PASS.
 
 Not fixed; open, with the evidence observed:
 
@@ -215,3 +215,8 @@ No other production file changed.
 Command: `./gradlew --max-workers=2 detekt lint :app:test :vault:test assembleDebug :vault:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin --offline`
 Result: `BUILD SUCCESSFUL in 4m 2s`. JUnit XML: app 282 tests, 0 failures, 0 errors, 0 skipped; vault 359 tests, 0 failures, 0 errors, 0 skipped.
 `scripts/plan-check.sh`: `steps=83 errors=0`, `runnable now: []`.
+
+## Device run C, 2026-11-28 (commit 2f8e4ee)
+
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): AppLockFlowTest 5/6 pass; deviceCredentialUnlockBelowApi30KeepsThePendingShare FAILED (AssumptionViolatedException: skipped: sets a device PIN; pass -e allowDevicePinChange true to opt in (emulators only)).
+- 2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): SecureWindowUiTest 0 testcases executed on API 26 (not in the XML; SdkSuppress minSdk Q).

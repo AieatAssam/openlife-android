@@ -1,7 +1,7 @@
 id: P2-04
 title: OCR evaluation set and gate
 phase: P2
-status: todo
+status: review
 depends_on: [P2-03]
 estimate: M
 owner: agent
@@ -67,3 +67,4 @@ rollback: "Eval set remains useful regardless."
 
 notes: >
   2026-11-28 tablet (API 26) at 6bb8758: OcrEvaluationTest 0/1 passed; OcrEvaluationTest 1 failed: evaluateRegisteredEnginesOverTheFixtureSet (opt-in not set).
+  2026-11-28 device run C at 2f8e4ee (docs/verification/device-main-2026-11-28-c.md): OcrEvaluationTest 0/1 pass; evaluateRegisteredEnginesOverTheFixtureSet FAILED (empty failure element (opt-in not set)).
