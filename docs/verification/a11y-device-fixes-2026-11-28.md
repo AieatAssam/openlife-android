@@ -16,22 +16,51 @@ showed no clipped controls and no overflowing text on the list route afterwards.
 After (device, class run alone): FAIL
 `ListDetail(sourceId=...1f): text overflows its layout: 'Verifying…'`.
 
-Finding, classed as a test false positive, not a product defect. The test asserts
-`!TextLayoutResult.didOverflowWidth`. In Compose 1.13.0 this is true whenever a
-single-line text is narrower than its max-width constraint. Measured on the
-device, for every flagged node:
-- `multiParagraph.width` equals the constraint (`cMaxW`), e.g. 'Verifying…'
-  `mpW=640.0 cMaxW=640`, while the text's laid-out `size` is 267 px.
-- The right edge of the text's last line equals the laid-out size
-  (`maxLineRight=267.0`), so no text runs past its box.
-The same pattern flags 'Yes', 'Details', 'Settings', 'Version' and about 20 other
-texts that are fully visible. Texts that fill their constraint (the Facts route)
-report false. The assertion cannot pass for ordinary text without changing layout
-of every text, so the test was left unchanged.
+Diagnosis (measured on the tablet; temporary diagnostic test, removed from the
+tree; its logcat `A11yDiag` output is kept at
+`scratchpad/diag-A.log`, source at `scratchpad/A11yDiagTmpTest.kt.txt`).
 
-Open item, not resolved: the three viewer `viewer_content_kind_*` rows on the
-ListDetail route report `boundsInRoot` of 0,0,0,0 with size 512 x 96, so the
-clickable-control check would fail on them. Not investigated further.
+Mechanism, verified in the bytecode of `androidx.compose.ui.text.TextLayoutResult`
+in ui-text-android 1.13.0: `getDidOverflowWidth()` returns
+`size.width < multiParagraph.width`. For a text whose layout width is its max
+constraint, that is true whenever the laid-out width is narrower than the
+constraint.
+
+Which texts are flagged, from the logged values (`mpW` = `multiParagraph.width`):
+- A single-line text with default overflow (`Clip`, unlimited lines) gets
+  `mpW = cMaxW`, so it is flagged whenever it is narrower than its constraint.
+  Measured: 'Verifying…' `cMaxW=640 size=267x84 lines=1 maxLineRight=267
+  hasVisualOverflow=true`, and the logged text is the full string 'Verifying…'.
+  It is fully drawn (right edge 267 equals its width, bounds 187..454 x 469..553
+  inside the 640 x 1280 root).
+- Multi-line texts (`lines>1`) get `mpW = size.width` and are not flagged.
+- Single-line texts with `maxLines=1` and `Ellipsis` are not flagged.
+- Other fully visible, single-line `Clip` texts flagged on the same run: 'Extracted
+  text', 'Details', 'Yes', 'No', 'Not sure' (ListDetail); 'Search', 'Words in your
+  items', 'Settings', 'Vault', 'Verify all items', 'Reset vault', 'About', 'This
+  build', 'Version', '0.0.0-test' (Search, Settings, About routes).
+
+Why the list route passes: it is not made of many single-line texts. Its texts
+are 'Imported 1 Jan 1970 01:00' (3 lines), 'Import from photos' (2 lines after the
+FAB cap) and the 'OpenLife' title (`maxLines=1`, `Ellipsis`, not flagged). It has
+no single-line `Clip` text, so the assertion passes there by chance of wrapping.
+
+Verdict: no text is truncated or clipped (no `maxLines` limit, one line, full
+string laid out within its width). The assertion flags fully visible text, so it
+is a false positive for single-line text. Test left UNCHANGED, owner decision. To
+pass it, every single-line text would have to fill its constraint, or the titles
+would have to use `Ellipsis` (which truncates). Neither is a product fix, so
+neither was made.
+
+Radio rows `viewer_content_kind_YES/NO/NOT_SURE` (ListDetail, detail pane): size
+512 x 96 and `positionInRoot` y = 4170, 4266 and 4362 in a 640 x 1280 root. They
+sit about three screen heights below the top, inside the viewer's
+`verticalScroll` column (`ViewerScreen.kt:258`, `DetailsSection`). `boundsInRoot`
+is Rect.Zero because the node is wholly outside the scroll viewport (the
+'Details' text reports zero bounds the same way). This is off-screen, not
+product clipping, so no product change was made. The LargeFont walk does not
+scroll to off-screen nodes (`ScreenSemanticsTest.unreachableActions` does). The
+test is left UNCHANGED; the owner decides whether it should scroll.
 
 ## B. ScreenSemanticsTest.everyScreenPassesAccessibilityChecks
 
