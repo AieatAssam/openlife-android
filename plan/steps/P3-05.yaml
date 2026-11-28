@@ -104,6 +104,11 @@ notes: >
 
   2026-11-28 tablet (API 26) at 6bb8758: EarlierReadingViewerTest 3/3 passed; EvidenceNavigationTest 8/8 passed; FactsFlowTest 13/13 passed; FactsInertValuesTest 1/1 passed; FactsScreenTest 2/2 passed; LargeFontUiTest 1/2 passed; LargeFontUiTest 1 failed: noControlIsClippedAtFontScaleTwoOn320x640; OcrRepositoryTest 19/19 passed; ScreenSemanticsTest 1/2 passed; ScreenSemanticsTest 1 failed: everyScreenPassesAccessibilityChecks; ViewerScreenC1Test 10/10 passed; ViewerScreenTest 3/3 passed.
 
+  2026-11-28 review gaps (branch plan/review-gaps-p305-p206, status unchanged):
+  1a FactsFlowTest.confirmingAnExtractedDateThenShowingItsEvidenceTakesTwoTaps added; tablet 14/14 pass. The fake gateway keeps the confirm in memory, so vault persistence is proven by vault tests, not this run. Commit 0f93afa.
+  1b EarlierReadingViewerTest: anEarlierReadingViewModelWritesNothingToTheStores plus positive control aCurrentReadingViewModelReachesTheStores; tablet 5/5 pass. Guard mutation (if (true)) FAILED at EarlierReadingViewerTest.kt:197, reverted. Commit fdae7c1.
+  Deviation: two device runs started while the pre-run pgrep printed a PID; the brief's wait-and-recheck rule was not followed. Recorded in docs/verification/P3-05-facts-ui.md.
+
 
 evidence: >
   docs/verification/P3-05-facts-ui.md (requirement to test, device totals, gaps). HEAD 5488566.

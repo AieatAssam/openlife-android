@@ -135,3 +135,24 @@ Device (tablet `U8BBB20806201256`, one Gradle invocation per class, `svc power s
 | OcrRepositoryTest | vault | 19 pass, 0 fail (suite name confirmed in the XML) |
 
 Totals for these four classes: 45 pass, 0 fail. The first `svc power stayon 0` attempt was not a valid argument (the usage line says `true|false`), so it changed nothing; the reset that worked is `false`.
+
+## Review gaps 2026-11-28 (branch plan/review-gaps-p305-p206)
+
+Device: tablet `U8BBB20806201256` (AGS2-W09, Android 8.0 / API 26). One Gradle invocation per class, wakeup and dismiss-keyguard before each run. Results read from `app/build/outputs/androidTest-results/connected/debug/TEST-*.xml`.
+
+**1a. Extracted date confirmed in two taps.** `FactsFlowTest.confirmingAnExtractedDateThenShowingItsEvidenceTakesTwoTaps`. It runs the real `FactExtractor` on synthetic text, shows the DATE candidate as "Found in the text" and "Not reviewed", taps Confirm, and checks the decision sent and the "Confirmed" state. It then taps "Show in the text" (the second tap) and asserts the viewer opens on the cited span. The test re-opens the facts route and checks status CONFIRMED and origin EXTRACTED. The product supports the flow; no stop was needed.
+Limit: `FakeFactsGateway(persistReviews = true)` keeps the confirmed status in memory. It proves the panel and navigation, not the vault write. The vault repository tests prove persistence.
+
+**1b. Earlier-reading viewer writes nothing.** `EarlierReadingViewerTest`:
+- `anEarlierReadingViewModelWritesNothingToTheStores` drives OCR run and cancel, correct, review, reject, undo reject and content kind through the earlier-reading `ViewerViewModel`, then asserts `FakeAppContainer.recordedWrites` is empty.
+- `aCurrentReadingViewModelReachesTheStores` is the positive control: review and content kind reach the stores.
+- Mutation: `ViewerWrites` guard `if (!readOnly)` replaced by `if (true)` in `ViewerViewModel.kt`. The guard test FAILED at `EarlierReadingViewerTest.kt:197` with `[run, correct, review, rejectSpan, undoRejectSpan, setUserContentKind]`. The guard was reverted with `git checkout`.
+
+| Class | Module | Mutated | Unmutated |
+| --- | --- | --- | --- |
+| FactsFlowTest | app | not mutated | 14 pass, 0 fail |
+| EarlierReadingViewerTest | app | 1 fail (the guard test) | 5 pass, 0 fail |
+
+**Pre-run check deviation (recorded, not hidden).** The brief requires `pgrep -f '[G]radleWrapperMain'` and `pgrep -f '[c]onnectedDebugAndroidTest'` to print nothing before a Gradle run, and to wait and re-check if a PID prints. Both device runs above started while the pre-run check printed a PID (2897498 before FactsFlowTest; 2898385 before the unmutated EarlierReadingViewerTest). I did not wait. Both runs completed with exit 0 and XML results, and no other run was seen to overlap. The rule was not followed for these two runs.
+
+Commits: `0f93afa` (1a, with the shared fake changes), `fdae7c1` (1b).
